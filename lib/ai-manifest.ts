@@ -1,0 +1,112 @@
+// AI 자동 편집 맡기기(2026-12-14): 영상마다 「이 영상은 컵홀더」를 알려 주는 설명 JSON(manifest).
+// AI가 영상을 열어 보기 전에 칸 이름·위치·촬영 안내·편집 규칙(ruleId)을 알 수 있게 해서 분석 시간을 줄인다.
+// 앱(bbm-shorts-staff lib/ai_upload.dart)과 같은 모양. 규격: docs/ai-edit-upload.md
+import { def, type Notes } from "./core";
+import type { VideoStage } from "./stages";
+import { OPT_VERSION, OPT_ZONES, optOf, priorityLabel } from "./video-options";
+
+export type EditMode = "ai" | "phone";
+export type EditRequest = { mode: EditMode; targetSec: number; aspect: "9:16"; memo?: string };
+export const AI_LENGTHS = [30, 60, 90] as const;
+export const lenLabel = (s: number) => (s >= 60 ? (s % 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s / 60}분`) : `${s}초`);
+
+export function editRequest(mode: EditMode, targetSec: number, memo = ""): EditRequest {
+  const m = memo.trim().slice(0, 200);
+  return { mode, targetSec, aspect: "9:16", ...(m ? { memo: m } : {}) };
+}
+
+const ZONE_LABEL = new Map(OPT_ZONES.map((z) => [z.id, z.label]));
+const GROUP_LABEL = new Map(OPT_ZONES.flatMap((z) => z.groups.map((g) => [g.id, g.label] as const)));
+
+export type ManifestClip = {
+  n: number;
+  file: string | null;
+  stage: string;
+  optionId: string | null;
+  label: string;
+  desc: string;
+  zone: { id: string; label: string } | null;
+  group: { id: string; label: string } | null;
+  priority: number | null;
+  priorityLabel: string | null;
+  required: boolean | null;
+  useInVideo: boolean;
+  ruleId: string | null;
+  order: number | null;
+  durationSec: number;
+  note: string | null;
+  aiHint: string;
+};
+
+/** 영상 한 칸의 설명(촬영팀 = 옵션 바둑판 칸, 딜러 = 촬영 단계) */
+export function clipInfo(n: number, stage: VideoStage | undefined, durationSec: number, notes?: Notes, imported = false): Omit<ManifestClip, "file"> {
+  const opt = stage ? optOf(stage) : null;
+  const note = (stage && notes?.[stage]?.text.trim()) || null;
+  if (opt) {
+    const zone = { id: opt.zone, label: ZONE_LABEL.get(opt.zone) ?? opt.zone };
+    const group = { id: opt.group, label: GROUP_LABEL.get(opt.group) ?? opt.group };
+    return {
+      n,
+      stage: stage!,
+      optionId: opt.id,
+      label: opt.label,
+      desc: opt.desc,
+      zone,
+      group,
+      priority: opt.priority,
+      priorityLabel: priorityLabel(opt.priority),
+      required: opt.required,
+      useInVideo: opt.useInVideo,
+      ruleId: opt.ruleId,
+      order: opt.order,
+      durationSec: Math.round(durationSec * 10) / 10,
+      note,
+      aiHint: `이 영상은 「${opt.label}」 장면이에요 (${zone.label} › ${group.label}). 촬영 안내: ${opt.desc}${opt.ruleId ? ` · 편집 규칙: ${opt.ruleId}` : ""}${note ? ` · 촬영자 메모: ${note}` : ""}`,
+    };
+  }
+  const d = stage ? def(stage) : null;
+  const label = imported ? "불러온 영상" : d?.label ?? `영상 ${n}`;
+  const desc = d?.hint ?? "";
+  return {
+    n,
+    stage: stage ?? "",
+    optionId: null,
+    label,
+    desc,
+    zone: null,
+    group: null,
+    priority: null,
+    priorityLabel: null,
+    required: null,
+    useInVideo: true,
+    ruleId: null,
+    order: null,
+    durationSec: Math.round(durationSec * 10) / 10,
+    note,
+    aiHint: imported ? "앨범에서 불러온 영상이에요. 어떤 장면인지는 영상을 보고 판단해 주세요." : `이 영상은 「${label}」 장면이에요.${desc ? ` 촬영 안내: ${desc}` : ""}${note ? ` · 촬영자 메모: ${note}` : ""}`,
+  };
+}
+
+export function buildManifest(o: {
+  role: "dealer" | "crew";
+  edit: EditRequest;
+  region: { sido: string; gugun: string | null } | null;
+  clips: Omit<ManifestClip, "file">[];
+  fileOf?: (n: number) => string | null;
+  photoCount: number;
+}) {
+  const clips = o.clips.map((c) => ({ ...c, file: o.fileOf?.(c.n)?.split("/").pop() ?? null }));
+  return {
+    manifestVersion: "1.0",
+    purpose: o.edit.mode === "ai" ? "ai_edit" : "phone_edit",
+    client: "nuxt-shootkit",
+    role: o.role,
+    createdAt: new Date().toISOString(),
+    catalogVersion: OPT_VERSION,
+    region: o.region,
+    edit: o.edit,
+    clips,
+    summary: { clipCount: clips.length, totalSec: Math.round(clips.reduce((t, c) => t + c.durationSec, 0) * 10) / 10, photoCount: o.photoCount },
+  };
+}
+export type Manifest = ReturnType<typeof buildManifest>;
