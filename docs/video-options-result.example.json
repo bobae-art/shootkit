@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "catalogVersion": "2026-12-14",
+  "shootId": "a1b2c3d4e5f60718",
+  "status": "submitted",
+  "createdAt": "2026-12-14T10:20:00+09:00",
+  "submittedAt": "2026-12-14T10:41:12+09:00",
+  "staff": { "staffId": "BB-0123", "name": "홍길동" },
+  "vehicle": {
+    "listingId": "12345678",
+    "carNo": "12가3456",
+    "maker": "현대",
+    "model": "그랜저",
+    "year": 2024,
+    "conditions": ["ev"]
+  },
+  "device": { "model": "SM-S918N", "os": "Android 16", "appVersion": "0.1.0" },
+  "skipped": ["convertible_roof", "rear_steer"],
+  "clips": [
+    {
+      "optionId": "front34_wide",
+      "groupId": "front_wide",
+      "zoneId": "exterior",
+      "order": 1,
+      "take": 1,
+      "file": "https://example.invalid/files/a1b2c3d4e5f60718/video/001-front34_wide.mp4",
+      "durationSec": 8.4,
+      "width": 1080,
+      "height": 1920,
+      "sizeBytes": 18234567,
+      "recordedAt": "2026-12-14T10:21:03+09:00"
+    },
+    {
+      "optionId": "seat_heat",
+      "groupId": "front_seats",
+      "zoneId": "interior",
+      "order": 53,
+      "take": 2,
+      "file": "https://example.invalid/files/a1b2c3d4e5f60718/video/053-seat_heat.mp4",
+      "durationSec": 4.6,
+      "width": 1080,
+      "height": 1920,
+      "sizeBytes": 9876543,
+      "recordedAt": "2026-12-14T10:36:40+09:00"
+    }
+  ],
+  "summary": { "clipCount": 2, "totalSec": 13.0, "requiredDone": 1, "requiredTotal": 12 }
+}
