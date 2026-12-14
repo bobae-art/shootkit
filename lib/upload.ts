@@ -87,7 +87,7 @@ async function blobOf(src: string): Promise<Blob> {
  * 다 올리면 서버에 등록 확인(submit)을 보낸다.
  */
 export async function uploadShoot(
-  meta: { role: "dealer" | "crew"; region: { sido: string; gugun: string | null } },
+  meta: { role: "dealer" | "crew"; region: { sido: string; gugun: string | null }; vehicle?: { carNo: string; carName: string } },
   items: UpItem[],
   state: UpState,
   onProgress: (p: UpProgress) => void,
