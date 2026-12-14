@@ -21,6 +21,7 @@ import UploadSheet from "./UploadSheet.vue";
 import EditChoice from "./EditChoice.vue";
 import { buildManifest, clipInfo, safeName, type EditRequest, type Vehicle } from "../../lib/ai-manifest";
 import { UploadError, uploadOn, uploadShoot, type UpItem, type UpProgress, type UpResult, type UpState } from "../../lib/upload";
+import { carNoError, carNoValid, normCarNo } from "../../lib/car-no";
 import { useDragSwap } from "../../composables/useDragSwap";
 import { swapPhotos } from "../../lib/photo-sort";
 import { savePrefs } from "../../lib/stage-prefs";
@@ -47,7 +48,30 @@ type Screen =
   | { name: "sort"; fresh: string[] };
 
 const screen = shallowRef<Screen>({ name: "main" });
-const setScreen = (s: Screen) => (screen.value = s);
+// 2026-12-14 정책: 차량번호(필수)를 먼저 적어야 사진·영상 촬영으로 넘어간다(딜러·촬영팀 모두). 차량명·소재지는 선택.
+// 매물 등록 화면에서 온 경우(FROM_REG)는 그 화면이 차량 정보를 받으므로 묻지 않는다.
+const carNo = ref("");
+const carName = ref("");
+const carTried = ref(false);
+const carNoRef = ref<HTMLInputElement | null>(null);
+const carNoErr = computed(() => carNoError(carNo.value));
+const carOk = computed(() => !PLUS || FROM_REG || !carNoErr.value);
+const askCarNo = () => {
+  carTried.value = true;
+  notify(carNoErr.value || "차량번호를 먼저 적어 주세요");
+  window.setTimeout(() => {
+    carNoRef.value?.scrollIntoView({ behavior: "smooth", block: "center" });
+    carNoRef.value?.focus();
+  }, 50);
+};
+const setScreen = (s: Screen) => {
+  // 촬영 화면(사진·영상)으로 가려는데 차량번호가 없거나 틀리면 막고 입력칸으로 보낸다
+  if ((s.name === "capture" || s.name === "video") && !carOk.value) {
+    screen.value = { name: "main" };
+    return askCarNo();
+  }
+  screen.value = s;
+};
 
 const photos = shallowRef<Photo[]>([]);
 const video = shallowRef<Video | null>(null);
@@ -195,6 +219,9 @@ const leave = () => {
   releaseVideo(video.value);
   video.value = null;
   region.value = null;
+  carNo.value = "";
+  carName.value = "";
+  carTried.value = false;
   docs.value = EMPTY_DOCS;
   tried.value = false;
   forgetSaved();
@@ -238,7 +265,7 @@ onMounted(() => {
       })
       .then((rec) => {
         // 2026-10-31 50배 크로스체크: 소재지 · 서류만 있어도 되살린다(전에는 무시하고 덮어써 사라졌다)
-        if (rec && (rec.photos.length || rec.video || rec.region || rec.docs?.inspection)) {
+        if (rec && (rec.photos.length || rec.video || rec.region || rec.car?.carNo || rec.docs?.inspection)) {
           applyDraft(fromRecord(rec));
           later(() => notify("중단됐던 작업을 불러왔어요"), 0);
         }
@@ -262,7 +289,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("pagehide", onHide);
 });
 
-// 완성도 = 소재지 20 + 필수 사진 60 + 권장 사진 10 + 영상 10(2026-10-25 컨설팅: 영상은 선택이라 비중을 작게).
+// 완성도 = 차량번호 20(2026-12-14: 소재지 → 차량번호) + 필수 사진 60 + 권장 사진 10 + 영상 10(2026-10-25 컨설팅: 영상은 선택이라 비중을 작게).
 const requiredDone = computed(() => new Set(photos.value.map((p) => p.slot).filter(isRequiredItem)).size);
 const videoDone = computed(() => {
   const v = video.value;
@@ -276,14 +303,14 @@ const requiredOk = computed(() => requiredDone.value >= REQUIRED_IDS.length);
 const recommendedDone = computed(() => new Set(photos.value.map((p) => p.slot).filter((id) => itemLevel(id) === "recommended")).size);
 const needPhotos = computed(() => Math.max(0, REQUIRED_IDS.length - requiredDone.value));
 watch(
-  [requiredDone, recommendedDone, videoDone, region],
+  [requiredDone, recommendedDone, videoDone, carNo],
   () => {
     const p = progress.value;
     // 분모는 JSON이 바뀌어 0개가 돼도 NaN이 되지 않게 1 이상(우선 칸 수는 requiredOk와 같은 REQUIRED_IDS 기준)
     const reqN = Math.max(1, REQUIRED_IDS.length);
     const media = (60 * Math.min(requiredDone.value, reqN)) / reqN + (10 * recommendedDone.value) / Math.max(1, RECOMMENDED_IDS.length) + (10 * videoDone.value) / Math.max(1, VIDEO_GROUPS.length);
-    // 키트: 소재지를 고르면 20(처음엔 0). 58 재현: 들어온 뒤 자동 20.
-    if (PLUS) progress.value = Math.round((region.value ? 20 : 0) + media);
+    // 키트: 차량번호를 바르게 적으면 20(처음엔 0). 58 재현: 들어온 뒤 자동 20.
+    if (PLUS) progress.value = Math.round((carNoValid(carNo.value) ? 20 : 0) + media);
     else progress.value = p === 0 ? 0 : Math.round(20 + media);
   },
   { immediate: true },
@@ -295,7 +322,6 @@ const REG_BACK = (() => {
   const b = query().get("back") ?? "";
   return b.startsWith("/") && !b.startsWith("//") ? b : "";
 })();
-const regionOk = computed(() => !PLUS || FROM_REG || Boolean(region.value));
 // 2026-10-25 「필수 사진 강제를 일단은 빼자」: 강제를 끄면 사진 PUBLISH_MIN장(1장)부터 등록할 수 있다
 // 올리는 중(업로드 표시)인 사진은 세지 않는다 — 다 올라간 뒤에 등록되게
 const readyPhotos = computed(() => photos.value.filter((p) => !p.uploading).length);
@@ -303,7 +329,7 @@ const photosOk = computed(() => (ENFORCE ? requiredOk.value : readyPhotos.value 
 const needCount = computed(() => (ENFORCE ? needPhotos.value : Math.max(0, PUBLISH_MIN - photos.value.length)));
 /** 강제를 끈 키트에서 장수는 찼는데 아직 올리는 중 */
 const waitUpload = computed(() => !ENFORCE && !photosOk.value && photos.value.length >= PUBLISH_MIN);
-const canPublish = computed(() => photosOk.value && regionOk.value);
+const canPublish = computed(() => photosOk.value && carOk.value);
 // 사진 장수가 바뀌면 경고를 끈다(다시 모자라도 등록하기를 누르기 전에는 빨갛게 하지 않음)
 watch(
   () => photos.value.length,
@@ -461,7 +487,7 @@ const showTipCard = computed(() => status.value === "done" && photos.value.lengt
 const hintText = computed(() => (PLUS && showTipCard.value ? "" : requiredOk.value ? SHOOT.photo.hintDone : ENFORCE ? ENF_TEXT.hint : SHOOT.photo.hint));
 
 const onBack = () => {
-  if (PLUS && !photos.value.length && !video.value && !region.value && !docs.value.inspection) return leave();
+  if (PLUS && !photos.value.length && !video.value && !region.value && !normCarNo(carNo.value) && !carName.value.trim() && !docs.value.inspection) return leave();
   // 임시저장한 뒤 바뀐 게 없으면 묻지 않고 나간다(저장한 글에 이미 있으므로 자동 보관도 지운다)
   if (PLUS && isSaved()) return void dropAuto().then(leave);
   askLeave.value = true;
@@ -475,7 +501,7 @@ const progressRows = computed(() => {
   const vidN = Math.max(1, VIDEO_GROUPS.length);
   const req = Math.min(requiredDone.value, reqN);
   return [
-    { label: "차량 소재지", got: region.value ? 20 : 0, max: 20, note: region.value ? `${region.value.sido}${region.value.gu ? ` ${region.value.gu}` : ""}` : "아직 안 골랐어요" },
+    { label: "차량번호", got: carNoValid(carNo.value) ? 20 : 0, max: 20, note: carNoValid(carNo.value) ? normCarNo(carNo.value) : "아직 안 적었어요" },
     { label: "우선 4장", got: Math.round((60 * req) / reqN), max: 60, note: `${req}/${REQUIRED_IDS.length}장 · ${REQUIRED_IDS.map((id) => itemLabel(id)).join(" · ")}` },
     { label: "추가 사진", got: Math.round((10 * Math.min(recommendedDone.value, recN)) / recN), max: 10, note: `${recommendedDone.value}/${RECOMMENDED_IDS.length}각도` },
     { label: "영상", got: Math.round((10 * Math.min(videoDone.value, vidN)) / vidN), max: 10, note: `${videoDone.value}/${VIDEO_GROUPS.length}묶음(${VIDEO_GROUPS.map((g) => g.label).join(" · ")}) · 선택` },
@@ -489,7 +515,7 @@ const draftsOpen = ref(false);
 const draftBusy = ref(false);
 let autoOff = false;
 let autoTimer = 0;
-const current = (): Draft => ({ region: region.value, photos: photos.value, video: video.value, docs: docs.value });
+const current = (): Draft => ({ region: region.value, car: { carNo: carNo.value, carName: carName.value }, photos: photos.value, video: video.value, docs: docs.value });
 /** 사진 촬영 화면에서 「완료」 전에 찍은 사진(자동 보관에만 넣는다) */
 const pendingShots = shallowRef<Photo[]>([]);
 /** 자동 보관할 내용 = 지금 작업 + 촬영 중인 사진 */
@@ -557,7 +583,7 @@ const scheduleAuto = () => {
   window.clearTimeout(autoTimer);
   if (PLUS && !autoOff) autoTimer = window.setTimeout(() => void writeAuto(), 1200);
 };
-watch([photos, video, region, docs, pendingShots], scheduleAuto);
+watch([photos, video, region, carNo, carName, docs, pendingShots], scheduleAuto);
 // 다른 앱으로 가거나 화면이 꺼질 때는 기다리지 않고 바로 보관한다(아이폰은 나가기 경고가 없다)
 function onHide() {
   if (document.visibilityState === "hidden" || !document.visibilityState) {
@@ -570,6 +596,9 @@ const applyDraft = (d: Draft) => {
   photos.value = sortBySlot(d.photos);
   video.value = d.video;
   region.value = d.region;
+  carNo.value = d.car?.carNo ?? "";
+  carName.value = d.car?.carName ?? "";
+  carTried.value = false;
   docs.value = d.docs ?? EMPTY_DOCS;
   tried.value = false;
   setScreen({ name: "main" });
@@ -683,13 +712,12 @@ const dropAuto = async () => {
 };
 const publish = () => {
   if (!canPublish.value) {
-    // 덜 찬 것(필수 사진 → 소재지 순)으로 올려 보내고 그 칸을 빨갛게 한다.
+    // 덜 찬 것(차량번호 → 필수 사진 순)으로 올려 보내고 그 칸을 빨갛게 한다.
     tried.value = true;
+    if (!carOk.value) return askCarNo();
     if (!photosOk.value) {
       mediaRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
       notify(ENFORCE ? `필수 사진 ${needPhotos.value}장을 더 찍어 주세요` : waitUpload.value ? "사진을 올리고 있어요. 잠시 뒤 다시 눌러 주세요" : `사진을 ${needCount.value}장 이상 올려 주세요`);
-    } else {
-      regionOpen.value = true;
     }
     return;
   }
@@ -708,8 +736,8 @@ const publish = () => {
 // 숏폼 만드는 방법 고르기(2026-12-14): AI 자동 편집이면 영상 설명 JSON(manifest)을 같이 올린다
 const editPick = ref(false);
 const editReq = ref<EditRequest | null>(null);
-// 차량명·차량번호: AI 편집 요청 때 적는다(다시 열면 전에 적은 값이 그대로)
-const aiVehicle = ref<Vehicle | null>(null);
+// 차량명·차량번호: 등록 화면 맨 위에서 적은 값을 그대로 쓴다(AI 편집 고르기 창에서 고치면 여기에도 반영)
+const aiVehicle = computed<Vehicle>(() => ({ carName: carName.value.trim(), carNo: normCarNo(carNo.value) }));
 // 역할을 바꾸면(촬영팀 → 딜러) 고른 편집 방식을 버린다 — 딜러 업로드에는 AI 편집 요청을 싣지 않는다
 watch(role, () => (editReq.value = null));
 /** 올릴 영상 설명(번호 = upItems 의 영상 번호와 같게: 빈 칸은 건너뛰고 1부터) */
@@ -725,7 +753,10 @@ const videoClips = computed(() => {
 const onEditPick = (e: EditRequest, v: Vehicle | null) => {
   editPick.value = false;
   editReq.value = e;
-  if (v) aiVehicle.value = v;
+  if (v) {
+    carNo.value = v.carNo;
+    carName.value = v.carName;
+  }
   if (uploadOn()) return void startUpload();
   if (e.mode === "phone") startAutoShorts();
 };
@@ -737,7 +768,7 @@ const upError = ref("");
 const upResult = shallowRef<UpResult | null>(null);
 let upState: UpState = { id: null, done: {}, failed: [] };
 // 올린 뒤 사진·영상·소재지를 바꾸면 새 촬영으로 다시 올린다
-watch([photos, video, region], () => {
+watch([photos, video, region, carNo, carName], () => {
   if (upPhase.value !== "up") upState = { id: null, done: {}, failed: [] };
 });
 const upItems = (): UpItem[] => {
@@ -763,13 +794,14 @@ const upItems = (): UpItem[] => {
 };
 const startUpload = async () => {
   const items = upItems();
-  if (!items.length || !region.value) return;
+  if (!items.length || !carOk.value) return;
   upError.value = "";
   upPhase.value = "up";
   upProgress.value = { done: 0, total: items.length, pct: 0, label: "준비" };
   try {
     const r = await uploadShoot(
-      { role: role.value === "crew" ? "crew" : "dealer", region: { sido: region.value.sido, gugun: region.value.gu || null } },
+      // 소재지는 선택(2026-12-14) — 안 고르면 앱과 같이 「미입력」으로 보낸다
+      { role: role.value === "crew" ? "crew" : "dealer", region: region.value ? { sido: region.value.sido, gugun: region.value.gu || null } : { sido: "미입력", gugun: null }, vehicle: aiVehicle.value },
       items,
       upState,
       (pr) => (upProgress.value = pr),
@@ -810,6 +842,9 @@ const upFresh = () => {
   releaseVideo(video.value);
   video.value = null;
   region.value = null;
+  carNo.value = "";
+  carName.value = "";
+  carTried.value = false;
   docs.value = EMPTY_DOCS;
   tried.value = false;
   setScreen({ name: "main" });
@@ -925,9 +960,30 @@ const leaveSave = async () => {
           <div v-if="PLUS" class="shoot-rolepick" role="radiogroup" aria-label="누가 찍나요">
             <button v-for="[r, label] in ([['dealer', '딜러'], ['crew', '촬영팀']] as const)" :key="r" type="button" role="radio" :aria-checked="role === r" :class="role === r ? 'is-on' : ''" @click="pickRole(r)">{{ label }}</button>
           </div>
+          <!-- 2026-12-14 정책: 차량번호가 첫 필수값(적어야 촬영으로 넘어간다). 차량명 · 소재지는 선택 -->
+          <section v-if="PLUS && !FROM_REG" class="shoot-field shoot-car">
+            <h3><label for="shoot-carno">차량번호 <em>(필수)</em></label></h3>
+            <input
+              id="shoot-carno"
+              ref="carNoRef"
+              v-model="carNo"
+              :class="`shoot-car__input ${carTried && carNoErr ? 'is-warn' : ''}`"
+              maxlength="20"
+              placeholder="예: 12가3456"
+              autocomplete="off"
+              enterkeyhint="next"
+              :aria-invalid="carTried && Boolean(carNoErr)"
+              aria-describedby="shoot-carno-err"
+              @blur="carNo && (carTried = true)"
+            />
+            <small v-if="carTried && carNoErr" id="shoot-carno-err" class="shoot-car__err">{{ carNoErr }}</small>
+            <small v-else-if="!carNoErr" class="shoot-car__ok">이제 사진·영상을 찍을 수 있어요</small>
+            <label for="shoot-carname" class="shoot-car__sub">차량명 <em>(선택)</em></label>
+            <input id="shoot-carname" v-model="carName" class="shoot-car__input" maxlength="60" placeholder="예: 그랜저 IG 3.0 익스클루시브" autocomplete="off" />
+          </section>
           <section v-if="!FROM_REG" class="shoot-field">
-            <h3>차량 소재지 <em>(필수)</em></h3>
-            <button v-if="PLUS" type="button" :class="`shoot-region-btn ${region ? 'is-on' : tried && !region ? 'is-warn' : ''}`" aria-haspopup="dialog" @click="regionOpen = true">
+            <h3>차량 소재지 <em>{{ PLUS ? "(선택)" : "(필수)" }}</em></h3>
+            <button v-if="PLUS" type="button" :class="`shoot-region-btn ${region ? 'is-on' : ''}`" aria-haspopup="dialog" @click="regionOpen = true">
               {{ region ? `${region.sido}${region.gu ? ` ${region.gu}` : ""}` : "시·도와 시·군·구를 골라 주세요" }}
               <Mask :src="rd('back-outline-24')" cls="is-fwd" />
             </button>
@@ -1066,8 +1122,9 @@ const leaveSave = async () => {
           <button type="button" class="shoot-savedraft" @click="saveDraft"><Mask :src="PLUS ? icon('chotot', 'chotot-common-bookmark.svg') : rd('image-post-outline')" />임시저장</button>
           <button type="button" :class="`shoot-publish ${canPublish ? '' : 'is-disabled'}`" :aria-disabled="!canPublish" @click="publish">
             <template v-if="canPublish">{{ FROM_REG ? "등록 화면으로 보내기" : "등록하기" }}</template>
+            <span v-else-if="!carOk" class="shoot-publish__need">차량번호를 먼저 적어 주세요</span>
             <span v-else-if="!photosOk" class="shoot-publish__need">{{ ENFORCE ? `필수 사진 ${needPhotos}장 더 찍어 주세요` : waitUpload ? "사진을 올리고 있어요" : `사진을 ${needCount}장 이상 올려 주세요` }}</span>
-            <span v-else class="shoot-publish__need">차량 소재지를 골라 주세요</span>
+            <span v-else class="shoot-publish__need">차량번호를 적어 주세요</span>
           </button>
         </footer>
       </section>

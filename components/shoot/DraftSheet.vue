@@ -20,7 +20,7 @@ const soon = (m: DraftMeta) => {
   const d = daysLeft(m.savedAt);
   return d <= 7 ? (d <= 1 ? "오늘 지워져요" : `${d}일 뒤 지워져요`) : "";
 };
-const place = (m: DraftMeta) => (m.region ? `${m.region.sido}${m.region.gu ? ` ${m.region.gu}` : ""}` : "소재지 안 고름");
+const place = (m: DraftMeta) => [m.car?.carNo || "차량번호 없음", m.region ? `${m.region.sido}${m.region.gu ? ` ${m.region.gu}` : ""}` : ""].filter(Boolean).join(" · ");
 </script>
 <template>
   <div class="shoot-region" @click.self="emit('close')">

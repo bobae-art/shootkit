@@ -1,6 +1,7 @@
 <!--
   등록하기 → 「숏폼을 어떻게 만들까요?」(2026-12-14). 영상이 있을 때만 연다.
-  ① AI 자동 편집 맡기기: 영상(파일 이름 = 칸 이름, 예: 07-컵홀더.mp4) + 차량명·차량번호·영상 정보 JSON(manifest)을 서버에 올린다.
+  ① AI 자동 편집 맡기기: 영상(파일 이름 = 칸 이름, 예: 07-컵홀더.mp4) + 차량번호(필수)·차량명(선택)·영상 정보 JSON(manifest)을 서버에 올린다.
+     차량 정보는 등록 화면 맨 위에서 이미 적은 값이 채워져 있다(여기서 고치면 등록 화면에도 반영).
      숏폼 길이는 고르지 않는다 — 서버 자동화 프롬프트가 정한다. 편집 요청 메모만 받는다.
   ② 폰에서 직접 만들기: 등록(업로드) 뒤 이 폰에서 바로 쇼츠를 만든다(서버가 없으면 바로 만든다).
   props: clips(올릴 영상 설명) · canUpload(서버 연결됨) · vehicle(전에 적은 차량 정보)
@@ -9,6 +10,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useDialogFocus } from "../../composables/useDialogFocus";
+import { carNoError, normCarNo } from "../../lib/car-no";
 import { editRequest, lenLabel, safeName, type EditRequest, type ManifestClip, type Vehicle } from "../../lib/ai-manifest";
 
 const props = defineProps<{ clips: Omit<ManifestClip, "file">[]; canUpload: boolean; vehicle: Vehicle | null }>();
@@ -22,11 +24,12 @@ const carNo = ref(props.vehicle?.carNo ?? "");
 const memo = ref("");
 const showList = ref(false);
 const tried = ref(false);
+const noErr = computed(() => carNoError(carNo.value));
 const total = computed(() => Math.round(props.clips.reduce((t, c) => t + c.durationSec, 0)));
 const fileName = (c: Omit<ManifestClip, "file">) => `${String(c.n).padStart(2, "0")}-${safeName(c.label)}.mp4`;
 const ok = () => {
-  if (mode.value === "ai" && (!carName.value.trim() || !carNo.value.trim())) return void (tried.value = true);
-  emit("pick", editRequest(mode.value, memo.value), mode.value === "ai" ? { carName: carName.value.trim(), carNo: carNo.value.trim() } : null);
+  if (mode.value === "ai" && noErr.value) return void (tried.value = true);
+  emit("pick", editRequest(mode.value, memo.value), mode.value === "ai" ? { carName: carName.value.trim(), carNo: normCarNo(carNo.value) } : null);
 };
 </script>
 <template>
@@ -47,10 +50,9 @@ const ok = () => {
       </div>
       <template v-if="mode === 'ai'">
         <p class="shoot-editpick__h">차량 정보</p>
-        <input v-model="carName" class="shoot-editpick__memo" maxlength="60" placeholder="차량명 (예: 그랜저 IG 3.0 익스클루시브)" aria-label="차량명" :aria-invalid="tried && !carName.trim()" />
-        <small v-if="tried && !carName.trim()" class="shoot-editpick__err">차량명을 적어 주세요</small>
-        <input v-model="carNo" class="shoot-editpick__memo" maxlength="20" placeholder="차량번호 (예: 12가3456)" aria-label="차량번호" :aria-invalid="tried && !carNo.trim()" />
-        <small v-if="tried && !carNo.trim()" class="shoot-editpick__err">차량번호를 적어 주세요</small>
+        <input v-model="carNo" class="shoot-editpick__memo" maxlength="20" placeholder="차량번호 (필수, 예: 12가3456)" aria-label="차량번호 (필수)" :aria-invalid="tried && Boolean(noErr)" />
+        <small v-if="tried && noErr" class="shoot-editpick__err">{{ noErr }}</small>
+        <input v-model="carName" class="shoot-editpick__memo" maxlength="60" placeholder="차량명 (선택, 예: 그랜저 IG 3.0 익스클루시브)" aria-label="차량명 (선택)" />
         <input v-model="memo" class="shoot-editpick__memo" maxlength="200" placeholder="편집 요청 메모 (선택, 예: 파노라마 선루프를 강조해 주세요)" aria-label="편집 요청 메모" />
         <button type="button" class="shoot-editpick__more" :aria-expanded="showList" @click="showList = !showList">올라갈 영상 파일 이름 {{ showList ? "접기" : "보기" }}</button>
         <ol v-if="showList" class="shoot-editpick__list">
