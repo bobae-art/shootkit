@@ -3,6 +3,7 @@ import type { QcIssue } from "./quality";
 import { defaultSticker, type Sticker } from "./image-ops";
 import { setCustomGuide, setTourGuide, stageGuide, type VideoStage } from "./stages";
 import { loadPrefs, type StagePrefs } from "./stage-prefs";
+import { OPT_DEFS } from "./video-options";
 import type { Highlight } from "./shorts";
 import { query } from "./site";
 import { CUTS, ENFORCE_REQUIRED, ITEMS, OTHER_ID, PHOTO_MAX, PLATE_DEFAULT, PLATE_HERO_LOCK, ROLES, SHOOT, VIDEO_GROUPS, TOUR, coursesOf, cutOf, groupOf, levelLabel, stageSec, type RoleDef, type ShootRole } from "./items";
@@ -58,7 +59,7 @@ export function baseStagesOf(r: ShootRole): VideoStage[] {
   return (list.find((c) => c.key === key) ?? list[0])?.stages ?? VIDEO_GROUPS.map((g) => g.videoKey!);
 }
 
-export type StageDef = { key: VideoStage; label: string; min: number; max: number; extra?: boolean; custom?: boolean; hint?: string; cut?: boolean; item?: string; tour?: boolean };
+export type StageDef = { key: VideoStage; label: string; min: number; max: number; extra?: boolean; custom?: boolean; hint?: string; cut?: boolean; item?: string; tour?: boolean; opt?: boolean };
 TOUR.stages.forEach((x) => setTourGuide(x.key, x.guide, x.hint));
 /** 기본 단계 = videoStage 그룹(이름 = 그룹 이름, 길이 = videoSec), 추가 단계 = video.extraStages, 실내 독립 컷 = video.cuts(2026-10-29). 바꾸지 않는 기본값 */
 export const DEFAULT_DEFS = Object.fromEntries([
@@ -66,6 +67,8 @@ export const DEFAULT_DEFS = Object.fromEntries([
   ...SHOOT.video.extraStages.map((x) => [x.key, { key: x.key, label: x.label, min: x.min, max: x.max, hint: x.hint, extra: true }]),
   ...CUTS.map((c) => [c.key, { key: c.key, label: c.label, min: c.min, max: c.max, hint: c.hint, extra: true, cut: true, item: c.item }]),
   ...TOUR.stages.map((x) => [x.key, { key: x.key, label: x.label, min: x.min, max: x.max, hint: x.hint, extra: true, tour: true }]),
+  // 2026-12-14 촬영팀 영상 옵션 바둑판(lib/video-options.ts)
+  ...OPT_DEFS,
 ]) as Record<string, StageDef>;
 /** 단계가 속한 사진 그룹 id(부위 컷 마스터: 컷은 item의 그룹, 기본 단계는 그룹 videoKey). 없으면 null */
 export function stageGroup(k: VideoStage): string | null {

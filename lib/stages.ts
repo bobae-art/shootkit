@@ -8,7 +8,9 @@ export type VideoStage =
   | "in-door" | "in-seat" | "in-wheel" | "in-cluster" | "in-dash" | "in-center" | "in-console" | "in-pass" | "in-rear" | "in-roof" | "in-third"
   // 2026-11-02 비디오 투어(카스24형) 8부위
   | `tour-${string}`
-  | `my-${string}`;
+  | `my-${string}`
+  // 2026-12-14 촬영팀 영상 옵션 바둑판(lib/video-options.ts)
+  | `opt-${string}`;
 
 export const ORANGE = "#FF7A1A";
 /** 예시 사진(public/assets/shoot-templates) */
