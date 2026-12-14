@@ -6694,3 +6694,53 @@ body:has(.shoot-layer) .shoot-install {
   color: #707070;
 }
 .shoot-editpick__err { display: block; margin: -4px 0 8px; color: #d93025; font-size: 12px; }
+
+/* 2026-12-14 차량번호(필수) · 차량명(선택) 입력칸 — 소재지 버튼과 같은 밑줄 모양 */
+.shoot-car__input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid #f0f0f0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 17px;
+  color: #222;
+  outline: none;
+}
+.shoot-car__input::placeholder {
+  color: #b0b0b0;
+}
+.shoot-car__input:focus {
+  border-bottom-color: #ff5a1f;
+}
+.shoot-car__input.is-warn {
+  border-bottom-color: #d93025;
+}
+.shoot-car__err,
+.shoot-car__ok {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.shoot-car__err {
+  color: #d93025;
+}
+.shoot-car__ok {
+  color: #1a8a4a;
+}
+.shoot-car__sub {
+  display: block;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222;
+}
+.shoot-car__sub em {
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 500;
+  color: #707070;
+}
