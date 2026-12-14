@@ -585,7 +585,7 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
 </script>
 
 <template>
-  <div ref="rootRef" class="shoot-layer shoot-capture is-video">
+  <div ref="rootRef" :class="`shoot-layer shoot-capture is-video ${GRID ? 'is-grid' : ''}`">
     <header class="shoot-top">
       <button type="button" class="shoot-icon-btn" aria-label="닫기" @click="onCloseClick"><Mask :src="rd('close-outline')" /></button>
       <h2>차량 영상</h2>
