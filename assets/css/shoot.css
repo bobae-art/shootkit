@@ -6569,3 +6569,127 @@ body:has(.shoot-layer) .shoot-install {
     bottom: auto;
   }
 }
+
+/* 등록하기 → 숏폼을 어떻게 만들까요?(2026-12-14 AI 자동 편집 / 폰에서 직접) */
+.shoot-editpick {
+  overflow-y: auto;
+  max-height: 88%;
+}
+.shoot-editpick__opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.shoot-editpick__opts button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  text-align: left;
+}
+.shoot-editpick__opts button.is-on {
+  border: 2px solid #ff552e;
+  padding: 13px;
+  background: #fff4f1;
+}
+.shoot-editpick__opts button:disabled {
+  opacity: 0.5;
+}
+.shoot-editpick__opts b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.shoot-editpick__opts em {
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #ff552e;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 17px;
+}
+.shoot-editpick__opts span,
+.shoot-editpick__opts small {
+  font-size: 13px;
+  line-height: 19px;
+  color: #707070;
+  word-break: keep-all;
+}
+.shoot-editpick__opts small {
+  color: #c2410c;
+}
+.shoot-editpick__h {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.shoot-editpick__chips {
+  display: flex;
+  gap: 8px;
+}
+.shoot-editpick__chips button {
+  min-width: 64px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shoot-editpick__chips button.is-on {
+  border-color: #222;
+  background: #222;
+  color: #fff;
+}
+.shoot-editpick__memo {
+  width: 100%;
+  height: 46px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #f6f7f9;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+}
+.shoot-editpick__more {
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #222;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+}
+.shoot-editpick__list {
+  margin: 0;
+  padding: 0 0 0 22px;
+  font-size: 13px;
+  line-height: 19px;
+}
+.shoot-editpick__list li {
+  padding: 3px 0;
+}
+.shoot-editpick__list b {
+  margin-right: 6px;
+}
+.shoot-editpick__list span {
+  color: #707070;
+}
