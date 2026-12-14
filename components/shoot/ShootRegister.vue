@@ -19,7 +19,7 @@ import ProgressSheet from "./ProgressSheet.vue";
 import ShortsMaker from "./ShortsMaker.vue";
 import UploadSheet from "./UploadSheet.vue";
 import EditChoice from "./EditChoice.vue";
-import { buildManifest, clipInfo, type EditRequest } from "../../lib/ai-manifest";
+import { buildManifest, clipInfo, safeName, type EditRequest, type Vehicle } from "../../lib/ai-manifest";
 import { UploadError, uploadOn, uploadShoot, type UpItem, type UpProgress, type UpResult, type UpState } from "../../lib/upload";
 import { useDragSwap } from "../../composables/useDragSwap";
 import { swapPhotos } from "../../lib/photo-sort";
@@ -708,6 +708,8 @@ const publish = () => {
 // 숏폼 만드는 방법 고르기(2026-12-14): AI 자동 편집이면 영상 설명 JSON(manifest)을 같이 올린다
 const editPick = ref(false);
 const editReq = ref<EditRequest | null>(null);
+// 차량명·차량번호: AI 편집 요청 때 적는다(다시 열면 전에 적은 값이 그대로)
+const aiVehicle = ref<Vehicle | null>(null);
 // 역할을 바꾸면(촬영팀 → 딜러) 고른 편집 방식을 버린다 — 딜러 업로드에는 AI 편집 요청을 싣지 않는다
 watch(role, () => (editReq.value = null));
 /** 올릴 영상 설명(번호 = upItems 의 영상 번호와 같게: 빈 칸은 건너뛰고 1부터) */
@@ -720,9 +722,10 @@ const videoClips = computed(() => {
   });
   return out;
 });
-const onEditPick = (e: EditRequest) => {
+const onEditPick = (e: EditRequest, v: Vehicle | null) => {
   editPick.value = false;
   editReq.value = e;
+  if (v) aiVehicle.value = v;
   if (uploadOn()) return void startUpload();
   if (e.mode === "phone") startAutoShorts();
 };
@@ -751,7 +754,9 @@ const upItems = (): UpItem[] => {
       if (!src) return;
       n += 1;
       const st = v.stages?.[i];
-      list.push({ n, kind: "video", key: `v${n}`, src, label: v.imported ? "불러온 영상" : st ? def(st).label : `영상 ${n}` });
+      const label = v.imported ? "불러온 영상" : st ? def(st).label : `영상 ${n}`;
+      // 촬영팀 영상 파일 이름 = 칸 이름(예: 07-컵홀더.mp4) — AI가 파일 이름만 보고도 장면을 안다
+      list.push({ n, kind: "video", key: `v${n}`, src, label, ...(role.value === "crew" ? { name: safeName(videoClips.value[n - 1]?.label ?? label) } : {}) });
     });
   }
   return list;
@@ -775,6 +780,7 @@ const startUpload = async () => {
               buildManifest({
                 role: role.value === "crew" ? "crew" : "dealer",
                 edit: editReq.value!,
+                vehicle: editReq.value!.mode === "ai" ? aiVehicle.value : null,
                 region: region.value ? { sido: region.value.sido, gugun: region.value.gu || null } : null,
                 clips: videoClips.value,
                 fileOf,
@@ -1181,7 +1187,7 @@ const leaveSave = async () => {
         @cancel="doneAsk = false"
         @ok="startAutoShorts"
       />
-      <EditChoice v-if="editPick" :clips="videoClips" :can-upload="uploadOn()" @close="editPick = false" @pick="onEditPick" />
+      <EditChoice v-if="editPick" :clips="videoClips" :can-upload="uploadOn()" :vehicle="aiVehicle" @close="editPick = false" @pick="onEditPick" />
       <UploadSheet
         v-if="upPhase"
         :phase="upPhase"
