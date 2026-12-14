@@ -21,7 +21,7 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 | ③ | `POST /api/shoots/{id}/submit` | `{ files, edit, manifest }` | `{ id, photos, videos, submittedAt, edit, editStatus, manifestUrl }` |
 | ④ | `GET /api/shoots/{id}` | – | 기존 값 + `edit`, `editStatus`, `manifestUrl` |
 
-- 파일 이름: 웹 `01-v1.mp4`(영상 번호) · 앱 `01-front34_wide.mp4`(칸 ID). manifest `clips[].file` 이 이 이름과 같아요.
+- 파일 이름 = **번호-칸 이름**: `07-컵홀더.mp4`, `01-앞_3_4_와이드.mp4` (웹·앱 같음, 촬영팀 영상). 칸 이름의 띄어쓰기·기호는 `_` 로 바꿔요. 주소에서는 한글이 `%EC…` 로 바뀌어 오니 풀어서 저장해 주세요. manifest `clips[].file` 이 이 이름과 같아요.
 - ③ 에서도 `edit`·`manifest` 를 다시 보내요. ①에는 파일 경로를 모르니 `file: null`, ③ 에는 실제 파일 이름이 들어가요. **③ 값을 최종으로 저장해 주세요.**
 - 같은 촬영을 다시 submit 하면(직원이 방식을 바꿈) `edit` 을 새 값으로 바꿔 주세요. `mode: "phone"` 이면 AI 대기열에서 빼요.
 
@@ -41,14 +41,13 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 ## 3. edit (편집 요청)
 
 ```json
-{ "mode": "ai", "targetSec": 60, "aspect": "9:16", "memo": "헤드램프를 강조해 주세요" }
+{ "mode": "ai", "memo": "헤드램프를 강조해 주세요" }
 ```
 
 | 칸 | 뜻 |
 |---|---|
 | `mode` | `"ai"` = AI 자동 편집 맡기기 · `"phone"` = 폰에서 직접 만들기(서버 편집 안 함) |
-| `targetSec` | 완성 숏폼 길이: 30 · 60 · 90 |
-| `aspect` | 늘 `"9:16"` (세로) |
+| (길이) | 보내지 않아요. 숏폼 길이·구성은 서버의 자동화 프롬프트가 영상 정보로 정해요. |
 | `memo` | 직원이 적은 편집 요청(선택, 200자까지) |
 
 ## 4. manifest (영상 설명 JSON)
@@ -60,8 +59,8 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
   "client": "bbm-shorts-staff-android",
   "role": "crew",
   "catalogVersion": "2026-12-14",
-  "vehicle": { "carNo": "12가3456", "listingId": "", "conditions": [] },
-  "edit": { "mode": "ai", "targetSec": 90, "aspect": "9:16" },
+  "vehicle": { "carName": "그랜저 IG 3.0 익스클루시브", "carNo": "12가3456", "listingId": "", "conditions": [] },
+  "edit": { "mode": "ai", "memo": "파노라마 선루프를 강조해 주세요" },
   "clips": [
     {
       "n": 7,
@@ -88,10 +87,10 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 | `label` · `aiHint` | **이 영상이 무엇인지.** 영상을 분석하지 않고도 장면을 알 수 있어요. 자막 문구 초안에도 써요. |
 | `optionId` · `ruleId` | 옵션 목록(`assets/catalog.json` = 웹 `data/video-options.json`)의 칸 ID · 「11_옵션별_편집규칙」 규칙 ID. 컷 길이·효과를 규칙표에서 바로 찾아요. |
 | `zone` · `group` · `order` | 차 한 바퀴 동선 순서. 편집 순서의 기본값. |
-| `priority` · `required` | 0 = 필수(기본 컷), 1~3 = 넣는 순서. 목표 길이가 짧으면 숫자가 작은 것부터 넣어요. |
+| `priority` · `required` | 0 = 필수(기본 컷), 1~3 = 넣는 순서. 숏폼에 다 못 넣으면 숫자가 작은 것부터 넣어요. |
 | `useInVideo` | false 면 숏폼에 넣지 않는 참고 영상(서류 등). |
 | `note` (웹만) | 촬영자가 그 칸에 적은 메모(예: 「운전석 앞범퍼 작은 흠집」). |
-| `vehicle.carNo` | 내부 확인용. **숏폼 화면에는 넣지 않아요.** |
+| `vehicle.carName` · `vehicle.carNo` | 촬영팀이 AI 편집 요청 때 꼭 적는 차량명·차량번호(웹은 `listingId`·`conditions` 없이 두 칸만). 차량명은 자동화 프롬프트의 차량 소개에, 차량번호는 매물 확인에 써요(숏폼 화면에 번호를 넣을지는 서버 쪽에서 정해 주세요). |
 
 웹(딜러 촬영 단계)처럼 옵션 칸이 아닌 영상은 `optionId`·`zone`·`ruleId` 가 `null` 이고 `label`·`desc` 만 있어요. 앨범에서 불러온 영상은 `label: "불러온 영상"` 이라 AI 가 직접 봐야 해요.
 
