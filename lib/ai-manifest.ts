@@ -6,13 +6,21 @@ import type { VideoStage } from "./stages";
 import { OPT_VERSION, OPT_ZONES, optOf, priorityLabel } from "./video-options";
 
 export type EditMode = "ai" | "phone";
-export type EditRequest = { mode: EditMode; targetSec: number; aspect: "9:16"; memo?: string };
-export const AI_LENGTHS = [30, 60, 90] as const;
+// 길이는 정하지 않는다(2026-12-14) — 서버의 자동화 프롬프트가 영상 정보로 정한다. 메모만 함께 보낸다.
+export type EditRequest = { mode: EditMode; memo?: string };
+/** 차량 정보: AI 편집 요청 때 촬영팀이 적는다 */
+export type Vehicle = { carName: string; carNo: string };
 export const lenLabel = (s: number) => (s >= 60 ? (s % 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s / 60}분`) : `${s}초`);
 
-export function editRequest(mode: EditMode, targetSec: number, memo = ""): EditRequest {
+export function editRequest(mode: EditMode, memo = ""): EditRequest {
   const m = memo.trim().slice(0, 200);
-  return { mode, targetSec, aspect: "9:16", ...(m ? { memo: m } : {}) };
+  return { mode, ...(m ? { memo: m } : {}) };
+}
+
+/** 파일 이름에 쓸 칸 이름: 한글·영문·숫자만 남기고 나머지는 _ (예: 「앞 3/4 와이드」 → 앞_3_4_와이드). 앱과 같은 규칙 */
+export function safeName(label: string): string {
+  const t = label.replace(/[^0-9A-Za-z\uAC00-\uD7A3]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+  return t || "영상";
 }
 
 const ZONE_LABEL = new Map(OPT_ZONES.map((z) => [z.id, z.label]));
@@ -90,6 +98,7 @@ export function clipInfo(n: number, stage: VideoStage | undefined, durationSec: 
 export function buildManifest(o: {
   role: "dealer" | "crew";
   edit: EditRequest;
+  vehicle: Vehicle | null;
   region: { sido: string; gugun: string | null } | null;
   clips: Omit<ManifestClip, "file">[];
   fileOf?: (n: number) => string | null;
@@ -103,6 +112,7 @@ export function buildManifest(o: {
     role: o.role,
     createdAt: new Date().toISOString(),
     catalogVersion: OPT_VERSION,
+    vehicle: o.vehicle ? { carName: o.vehicle.carName.trim(), carNo: o.vehicle.carNo.trim() } : null,
     region: o.region,
     edit: o.edit,
     clips,

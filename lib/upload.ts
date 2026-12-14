@@ -15,7 +15,8 @@ export function apiBase(): string {
 }
 export const uploadOn = () => Boolean(apiBase());
 
-export type UpItem = { n: number; kind: "photo" | "video"; label: string; src: string; key: string };
+/** name: 파일 이름에 쓸 칸 이름(촬영팀 영상 = 「컵홀더」처럼 칸 이름, 없으면 key) */
+export type UpItem = { n: number; kind: "photo" | "video"; label: string; src: string; key: string; name?: string };
 export type UpState = { id: string | null; done: Record<string, string>; failed: string[] };
 export type UpProgress = { done: number; total: number; pct: number; label: string };
 export type UpResult = { id: string; photos: number; videos: number; submittedAt: string; edit: EditRequest | null };
@@ -46,15 +47,15 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
   return j as T;
 }
 
-/** 파일 이름: shoots/{id}/photo/01-s3.jpg (번호 = 등록 화면 순서, 이름표는 meta.items) */
-const pathOf = (id: string, it: UpItem, type: string) => `shoots/${id}/${it.kind}/${String(it.n).padStart(2, "0")}-${it.key}.${EXT[type] ?? (it.kind === "photo" ? "jpg" : "mp4")}`;
+/** 파일 이름: shoots/{id}/photo/01-p1.jpg · 촬영팀 영상은 shoots/{id}/video/07-컵홀더.mp4 (번호 = 순서, 이름표는 meta.items) */
+const pathOf = (id: string, it: UpItem, type: string) => `shoots/${id}/${it.kind}/${String(it.n).padStart(2, "0")}-${it.name ?? it.key}.${EXT[type] ?? (it.kind === "photo" ? "jpg" : "mp4")}`;
 
 /**
  * 파일 하나를 서버에 그대로 올린다: PUT /api/shoots/{id}/files/{kind}/{번호-이름.확장자}.
  * 진행률을 보려고 fetch 대신 XMLHttpRequest를 쓴다(fetch는 올리는 진행률을 알려 주지 않는다).
  */
 function putFile(pathname: string, blob: Blob, type: string, onLoaded: (loaded: number) => void): Promise<{ pathname: string }> {
-  const url = apiBase() + "/api/" + pathname.replace(/^shoots\/([^/]+)\//, "shoots/$1/files/");
+  const url = apiBase() + "/api/" + pathname.replace(/^shoots\/([^/]+)\//, "shoots/$1/files/").split("/").map(encodeURIComponent).join("/");
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     x.open("PUT", url);
