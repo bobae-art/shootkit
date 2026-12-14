@@ -6547,10 +6547,25 @@ body:has(.shoot-layer) .shoot-install {
   max-width: calc(100% - 200px);
 }
 
-/* 2026-12-14 촬영팀 바둑판: 가운데 가로(4:3) 안내 틀은 쓰지 않음 — 틀 선·모서리만 숨기고, 타이머·안내 글 자리는 그대로 */
-.shoot-capture.is-video.is-grid .shoot-vframe {
+/* 2026-12-14 영상 촬영(촬영팀·딜러 모두): 가운데 가로(4:3) 안내 틀은 헷갈려서 쓰지 않음 — 틀 선·모서리만 숨기고, 타이머·안내 글 자리는 그대로 */
+.shoot-capture.is-video .shoot-vframe {
   border-color: transparent !important;
 }
-.shoot-capture.is-video.is-grid .shoot-vframe .shoot-corner {
+.shoot-capture.is-video .shoot-vframe .shoot-corner {
   display: none;
+}
+/* 2026-12-14 딜러 영상: 렌즈·줌 버튼이 번호판 안내·단계 안내와 겹치던 것 → 「단계 편집」과 같은 줄 왼쪽(칸 줄 바로 위) */
+.shoot-capture.is-video:not(.is-grid) .shoot-lens {
+  left: 12px;
+  right: auto;
+  bottom: 92px;
+  justify-content: flex-start;
+  max-width: calc(100% - 130px);
+}
+/* 키 작은 화면: 아래쪽은 안내 글·칸 줄로 꽉 차니 렌즈·줌은 위 왼쪽(단계 알약 아래)으로 — 「단계 편집」이 위 오른쪽으로 가는 것과 같은 기준 */
+@media (max-height: 700px) {
+  .shoot-capture.is-video:not(.is-grid) .shoot-lens {
+    top: 52px;
+    bottom: auto;
+  }
 }
