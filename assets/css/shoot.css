@@ -6535,3 +6535,14 @@ body:has(.shoot-layer) .shoot-install {
   font-weight: 600;
   opacity: 0.8;
 }
+
+/* 2026-12-14 촬영팀 바둑판: 아래 칸 줄이 없으니 맨 아래 한 줄에 「옵션 촬영표」(왼쪽)·렌즈·줌(오른쪽)을 나란히 두어
+   두 줄짜리 안내 글·번호판 안내와 겹치지 않게(키 작은 화면 포함) */
+.shoot-capture.is-video.is-grid .shoot-ogrid-open {
+  left: 12px;
+  transform: none;
+}
+.shoot-capture.is-video.is-grid .shoot-lens {
+  bottom: 13px;
+  max-width: calc(100% - 200px);
+}
