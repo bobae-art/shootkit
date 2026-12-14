@@ -18,6 +18,8 @@ import DraftSheet from "./DraftSheet.vue";
 import ProgressSheet from "./ProgressSheet.vue";
 import ShortsMaker from "./ShortsMaker.vue";
 import UploadSheet from "./UploadSheet.vue";
+import EditChoice from "./EditChoice.vue";
+import { buildManifest, clipInfo, type EditRequest } from "../../lib/ai-manifest";
 import { UploadError, uploadOn, uploadShoot, type UpItem, type UpProgress, type UpResult, type UpState } from "../../lib/upload";
 import { useDragSwap } from "../../composables/useDragSwap";
 import { swapPhotos } from "../../lib/photo-sort";
@@ -693,12 +695,36 @@ const publish = () => {
   }
   if (FROM_REG && REG_BACK) return void sendToRegister();
   // 2026-10-31: 서버 주소가 있으면 실제로 올린다(임시 무료 서버). 없으면 예전처럼 시안 안내.
+  // 2026-12-14: 촬영팀만 — 영상이 있으면 먼저 「숏폼을 어떻게 만들까요?」(AI 자동 편집 / 폰에서 직접). 딜러는 예전 그대로
+  if (PLUS && role.value === "crew" && videoClips.value.length) return void (editPick.value = true);
   if (PLUS && uploadOn()) return void startUpload();
   if (canAutoShorts.value) {
     doneAsk.value = true;
     return;
   }
   notify("시안 화면이라 실제로 등록하지 않아요");
+};
+
+// 숏폼 만드는 방법 고르기(2026-12-14): AI 자동 편집이면 영상 설명 JSON(manifest)을 같이 올린다
+const editPick = ref(false);
+const editReq = ref<EditRequest | null>(null);
+// 역할을 바꾸면(촬영팀 → 딜러) 고른 편집 방식을 버린다 — 딜러 업로드에는 AI 편집 요청을 싣지 않는다
+watch(role, () => (editReq.value = null));
+/** 올릴 영상 설명(번호 = upItems 의 영상 번호와 같게: 빈 칸은 건너뛰고 1부터) */
+const videoClips = computed(() => {
+  const v = video.value;
+  if (!v || v.uploading) return [];
+  const out: ReturnType<typeof clipInfo>[] = [];
+  v.segs.forEach((src, i) => {
+    if (src) out.push(clipInfo(out.length + 1, v.stages?.[i], v.durations[i] ?? 0, v.notes, v.imported));
+  });
+  return out;
+});
+const onEditPick = (e: EditRequest) => {
+  editPick.value = false;
+  editReq.value = e;
+  if (uploadOn()) return void startUpload();
+  if (e.mode === "phone") startAutoShorts();
 };
 
 // 실제 업로드(2026-10-31 「실제 동작 가능하게」): 사진은 등록 화면 순서, 영상은 찍은 부위 순서로 번호를 붙인다.
@@ -742,6 +768,20 @@ const startUpload = async () => {
       items,
       upState,
       (pr) => (upProgress.value = pr),
+      editReq.value
+        ? {
+            edit: editReq.value,
+            manifest: (fileOf) =>
+              buildManifest({
+                role: role.value === "crew" ? "crew" : "dealer",
+                edit: editReq.value!,
+                region: region.value ? { sido: region.value.sido, gugun: region.value.gu || null } : null,
+                clips: videoClips.value,
+                fileOf,
+                photoCount: items.filter((i) => i.kind === "photo").length,
+              }),
+          }
+        : undefined,
     );
     upResult.value = r;
     upPhase.value = "done";
@@ -759,6 +799,7 @@ const upShorts = () => {
 const upFresh = () => {
   upPhase.value = null;
   upState = { id: null, done: {}, failed: [] };
+  editReq.value = null;
   photos.value = [];
   releaseVideo(video.value);
   video.value = null;
@@ -1140,13 +1181,14 @@ const leaveSave = async () => {
         @cancel="doneAsk = false"
         @ok="startAutoShorts"
       />
+      <EditChoice v-if="editPick" :clips="videoClips" :can-upload="uploadOn()" @close="editPick = false" @pick="onEditPick" />
       <UploadSheet
         v-if="upPhase"
         :phase="upPhase"
         :progress="upProgress"
         :error="upError"
         :result="upResult"
-        :can-shorts="canAutoShorts"
+        :can-shorts="canAutoShorts && editReq?.mode !== 'ai'"
         @retry="startUpload"
         @close="upClose"
         @shorts="upShorts"
