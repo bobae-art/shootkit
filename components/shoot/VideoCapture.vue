@@ -72,6 +72,8 @@ const BASE_STAGES = baseStages();
 // 2026-12-14 지시: 촬영팀은 좌우 칸 줄 대신 옵션 바둑판(OptionGrid). 단계 = 옵션 칸 전부(찍은 칸만 영상으로 남긴다).
 // 다시 찍기로 열면 찍어 둔 칸의 영상 · 길이를 이름으로 옮겨 온다.
 const GRID = PLUS && roleNow() === "crew" && !initial?.imported;
+/** 촬영팀은 3·2·1 카운트다운 없이 바로 녹화(2026-12-14) */
+const NO_COUNT = PLUS && roleNow() === "crew";
 const gridInit = (() => {
   if (!GRID) return null;
   const by = new Map((initial?.stages ?? []).map((k, i) => [k as string, { d: initial!.durations[i] ?? 0, u: initial!.segs[i] ?? null }]));
@@ -312,11 +314,13 @@ function begin() {
     return;
   }
   // 3 · 2 · 1 카운트다운 뒤 녹화(58 확인: 화면 가운데 큰 숫자)
+  // 2026-12-14 사용자 결정: 촬영팀은 카운트다운 없이 누르면 바로 녹화한다
   beforeCount = phase.value === "paused" ? "paused" : "idle";
+  window.clearInterval(countdownTimer);
+  if (NO_COUNT) return void startRec();
   phase.value = "countdown";
   count.value = 3;
   let n = 3;
-  window.clearInterval(countdownTimer);
   const t = window.setInterval(() => {
     n -= 1;
     if (n > 0) {
@@ -324,6 +328,12 @@ function begin() {
       return;
     }
     window.clearInterval(t);
+    startRec();
+  }, 1000);
+  countdownTimer = t;
+}
+
+function startRec() {
     // 카운트다운 동안 카메라가 끊겼으면 가짜 화면을 녹화하지 않는다(2026-10-31 50배 크로스체크)
     if (!camStream.value && !ALLOW_FAKE) {
       phase.value = beforeCount;
@@ -369,8 +379,6 @@ function begin() {
     }
     phase.value = "recording";
     startTimer();
-  }, 1000);
-  countdownTimer = t;
 }
 
 function pressMain() {
