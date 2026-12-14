@@ -24,10 +24,12 @@ import NoCam from "./NoCam.vue";
 import CamPermission from "./CamPermission.vue";
 import StageTemplate from "./StageTemplate.vue";
 import CoursePicker from "./CoursePicker.vue";
+import OptionGrid from "./OptionGrid.vue";
 import { useCamera } from "../../composables/useCamera";
 import { useLayerEsc } from "../../composables/useLayerEsc";
 import { fakeStream, grabFrame, pickRecorderType } from "../../lib/camera";
-import { ALLOW_FAKE, FAKE_ONLY, HARD_MAX, PLUS, PREFS, applyPrefs, baseStages, courseLabel, def, mmss, msec, readDuration, setPrefs, stageDo, type Mark, type Take } from "../../lib/core";
+import { ALLOW_FAKE, FAKE_ONLY, HARD_MAX, PLUS, PREFS, applyPrefs, baseStages, courseLabel, def, mmss, msec, readDuration, roleNow, setPrefs, stageDo, type Mark, type Take } from "../../lib/core";
+import { OPT_KEYS, optOf } from "../../lib/video-options";
 import { stageGuide, type VideoStage } from "../../lib/stages";
 import { savePrefs, type StagePrefs } from "../../lib/stage-prefs";
 import type { Highlight } from "../../lib/shorts";
@@ -67,7 +69,17 @@ const flash = ref(false);
 // 다시 찍기: 찍어 둔 단계는 그대로 두고, 고른 단계만 새로 찍어 바꾼다.
 // 기본 단계 = 지금 역할의 표준 코스(딜러 6단계 · 58 재현 4단계)
 const BASE_STAGES = baseStages();
-const stages = shallowRef<VideoStage[]>(initial?.stages?.slice() ?? BASE_STAGES);
+// 2026-12-14 지시: 촬영팀은 좌우 칸 줄 대신 옵션 바둑판(OptionGrid). 단계 = 옵션 칸 전부(찍은 칸만 영상으로 남긴다).
+// 다시 찍기로 열면 찍어 둔 칸의 영상 · 길이를 이름으로 옮겨 온다.
+const GRID = PLUS && roleNow() === "crew" && !initial?.imported;
+const gridInit = (() => {
+  if (!GRID) return null;
+  const by = new Map((initial?.stages ?? []).map((k, i) => [k as string, { d: initial!.durations[i] ?? 0, u: initial!.segs[i] ?? null }]));
+  return { durations: OPT_KEYS.map((k) => by.get(k)?.d ?? 0), segs: OPT_KEYS.map((k) => by.get(k)?.u ?? null) };
+})();
+/** 옵션 바둑판이 열려 있는지(촬영팀: 처음 · 한 칸을 다 찍을 때마다 바둑판으로 돌아온다) */
+const gridOpen = ref(GRID);
+const stages = shallowRef<VideoStage[]>(GRID ? (OPT_KEYS as VideoStage[]) : (initial?.stages?.slice() ?? BASE_STAGES));
 /** 코스 창에서 시간·직접 부위를 바꾸면(전역 STAGE_DEFS) defs를 다시 계산하게 하는 표시 */
 const prefsVer = ref(0);
 const defs = computed(() => {
@@ -87,7 +99,7 @@ const nudge = ref(0);
 const autoStop = ref(PREFS.autoStop);
 let buzz = { min: false, end: false };
 let elapsedNow = 0;
-const firstEmpty = initial ? initial.durations.findIndex((d) => d === 0) : 0;
+const firstEmpty = GRID ? 0 : initial ? initial.durations.findIndex((d) => d === 0) : 0;
 const stage = ref(Math.max(0, firstEmpty));
 const phase = ref<RecPhase>(initial?.durations.some(Boolean) ? "paused" : "idle");
 let beforeCount: "idle" | "paused" = "idle";
@@ -96,14 +108,14 @@ const changed = ref(false);
 const count = ref(3);
 let countdownTimer = 0;
 const elapsed = ref(0);
-const durations = shallowRef<number[]>(initial?.durations.slice() ?? BASE_STAGES.map(() => 0));
+const durations = shallowRef<number[]>(gridInit?.durations ?? initial?.durations.slice() ?? BASE_STAGES.map(() => 0));
 const askLeave = ref(false);
 /** 「끝내기」를 눌렀는데 아직 안 찍은 단계가 있을 때 */
 const askFinish = ref(false);
 const guide = ref(false);
 let rec: MediaRecorder | null = null;
 let chunks: Blob[] = [];
-let segs: (string | null)[] = initial?.segs.slice() ?? BASE_STAGES.map(() => null);
+let segs: (string | null)[] = gridInit?.segs ?? initial?.segs.slice() ?? BASE_STAGES.map(() => null);
 let saving: Promise<void> = Promise.resolve();
 let fake: ReturnType<typeof fakeStream> | null = null;
 let tick = 0;
@@ -233,6 +245,14 @@ function finishStage(secs: number) {
       };
       r.stop();
     });
+  }
+  if (GRID) {
+    // 촬영팀 바둑판: 다음 칸으로 넘어가지 않고 바둑판으로 돌아가 다음에 찍을 칸을 고른다
+    phase.value = "paused";
+    elapsed.value = 0;
+    gridOpen.value = true;
+    notify(`${def(stages.value[s]).label} ${mmss(next[s])} 저장했어요`);
+    return;
   }
   let remaining = next.findIndex((d, i) => i > s && d === 0);
   if (remaining < 0) remaining = next.findIndex((d) => d === 0);
@@ -370,8 +390,15 @@ function stopAll(finalDur: number[]) {
   phase.value = "merging";
   void saving.then(() => {
     fake?.stop();
-    const out = segs.map((u, i) => (finalDur[i] ? u : null));
-    const ss = stages.value;
+    let out = segs.map((u, i) => (finalDur[i] ? u : null));
+    let ss = stages.value;
+    if (GRID) {
+      // 촬영팀 바둑판: 찍은 칸만 남긴다(옵션 칸 순서 = 동선 순서)
+      const keep = finalDur.map((d, i) => (d ? i : -1)).filter((i) => i >= 0);
+      out = keep.map((i) => out[i]);
+      ss = keep.map((i) => ss[i]);
+      finalDur = keep.map((i) => finalDur[i]);
+    }
     mergeTimer = window.setTimeout(
       () =>
         emit("finished", {
@@ -393,6 +420,7 @@ const cur = computed(() => defs.value[stage.value]);
 const isDamage = computed(() => cur.value.key === "damage");
 const pillText = computed(() => {
   const c = cur.value;
+  if (GRID) return `${c.label}${done.value[stage.value] && !recording.value ? " 다시 찍기" : ""} · 최소 ${c.min}초 · 권장 ${optOf(c.key)?.recSec ?? c.max}초`;
   return isDamage.value && phase.value === "recording"
       ? `흠집 ${marks.value.length}곳 표시함 · 화면을 눌러 표시`
       : PLUS
@@ -402,7 +430,8 @@ const pillText = computed(() => {
           : `${c.label} 촬영`;
 });
 /** 아직 안 찍은 단계(이름) — 「끝내기」 확인 · 미리보기 경고에 쓴다 */
-const leftLabels = computed(() => defs.value.filter((_, i) => !done.value[i]).map((d) => d.label));
+// 촬영팀 바둑판은 필수 칸(기본 컷)만 남았는지 본다(모든 옵션이 필수는 아님)
+const leftLabels = computed(() => defs.value.filter((d, i) => !done.value[i] && (!GRID || optOf(d.key)?.required)).map((d) => d.label));
 /** 녹화 버튼 이름(2026-10-25 컨설팅 「버튼 이름과 실제 동작 일치」): 시작 · 완료 · 다음 부위 · 다시 찍기 */
 const recLabel = computed(() =>
   phase.value === "recording"
@@ -413,7 +442,7 @@ const recLabel = computed(() =>
       ? "곧 시작"
       : done.value[stage.value]
         ? "다시 찍기"
-        : anyDone.value
+        : anyDone.value && !GRID
           ? "다음 부위 촬영"
           : "촬영 시작",
 );
@@ -539,7 +568,9 @@ watch(
 );
 const plateStage = computed(() => ["exterior", "damage", "tyre", "wheel", "light-front", "light-rear", "mirror"].includes(cur.value.key));
 const vhint = computed(() =>
-  isDamage.value
+  GRID && optOf(cur.value.key)
+    ? optOf(cur.value.key)!.desc
+    : isDamage.value
     ? "흠집·찍힘이 보이면 화면을 눌러 주세요"
     : PLUS && phase.value === "recording" && elapsed.value >= 3 && elapsed.value < 7
       ? "멋진 장면은 화면을 두 번 눌러 쇼츠용으로 표시해요"
@@ -599,8 +630,12 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
           <i v-for="(m, i) in marks" :key="i" class="shoot-mark" :style="{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }" aria-hidden="true" />
         </template>
         <!-- 4칸은 58과 같은 자리에 두고, 추가 버튼은 칸 줄 위 오른쪽에 늘 보이게 띄운다. -->
-        <button v-if="PLUS && !recording" type="button" class="shoot-stage-add" :disabled="phase === 'merging'" :aria-label="`단계 편집 · 지금 ${courseLabel(stages)}`" @click="pickOpen = true"><Mask :src="rd('edit-outline')" />단계 편집</button>
-        <div :class="`shoot-stages ${recording ? 'is-recording' : ''} ${PLUS ? 'is-plus is-kit' : ''}`">
+        <button v-if="PLUS && !recording && !GRID" type="button" class="shoot-stage-add" :disabled="phase === 'merging'" :aria-label="`단계 편집 · 지금 ${courseLabel(stages)}`" @click="pickOpen = true"><Mask :src="rd('edit-outline')" />단계 편집</button>
+        <!-- 2026-12-14 촬영팀: 칸 줄 대신 옵션 바둑판으로 돌아가는 버튼 -->
+        <button v-if="GRID && !recording" type="button" class="shoot-ogrid-open" :disabled="phase === 'merging'" @click="gridOpen = true">
+          <Mask :src="rd('view-grid-outline')" />옵션 촬영표<small>{{ done.filter(Boolean).length }}개 찍음</small>
+        </button>
+        <div v-if="!GRID" :class="`shoot-stages ${recording ? 'is-recording' : ''} ${PLUS ? 'is-plus is-kit' : ''}`">
           <button
             v-for="(s, i) in defs"
             :key="s.key"
@@ -692,6 +727,15 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
       </FocusBox>
     </div>
     <div class="shoot-rotate-hint" role="status"><Mask :src="rd('rotate-image-outline')" />휴대폰을 세로로 들어 주세요<small>숏폼(9:16)으로 바로 쓸 수 있게 세로로 찍어요</small></div>
+    <OptionGrid
+      v-if="GRID && gridOpen && mode === 'cam' && phase !== 'merging'"
+      :stages="stages"
+      :durations="durations"
+      :current="stage"
+      @pick="(i) => ((stage = i), (gridOpen = false))"
+      @close="onCloseClick"
+      @finish="finish"
+    />
     <CoursePicker v-if="pickOpen" :current="stages" :recorded="stages.filter((_, i) => done[i])" @close="pickOpen = false" @apply="onApplyCourse" />
     <Confirm v-if="askLeave" :text="initial ? '새로 찍은 내용을 버리고 나갈까요?' : '촬영한 영상을 지우고 나갈까요?'" @cancel="askLeave = false" @ok="emit('close')" />
     <Confirm
@@ -704,14 +748,14 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
     />
     <Confirm
       v-if="askFinish"
-      :text="`아직 ${leftLabels.length}개 단계가 남았어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?`"
+      :text="GRID ? `아직 안 찍은 필수 칸이 ${leftLabels.length}개 있어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?` : `아직 ${leftLabels.length}개 단계가 남았어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?`"
       cancel-text="계속 촬영"
       ok-text="여기까지 끝내기"
       @cancel="askFinish = false"
       @ok="onFinishOk"
     />
     <CamPermission
-      v-if="PLUS && !FAKE_ONLY && mode === 'cam' && !pickOpen && !askLeave && !camStream && (camError || camSlow)"
+      v-if="PLUS && !FAKE_ONLY && mode === 'cam' && !pickOpen && !askLeave && !(GRID && gridOpen) && !camStream && (camError || camSlow)"
       :kind="camError === 'denied' ? 'denied' : 'unavailable'"
       show-course
       @retry="onRetry"
