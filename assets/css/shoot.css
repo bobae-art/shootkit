@@ -6693,3 +6693,4 @@ body:has(.shoot-layer) .shoot-install {
 .shoot-editpick__list span {
   color: #707070;
 }
+.shoot-editpick__err { display: block; margin: -4px 0 8px; color: #d93025; font-size: 12px; }
