@@ -6546,3 +6546,11 @@ body:has(.shoot-layer) .shoot-install {
   bottom: 13px;
   max-width: calc(100% - 200px);
 }
+
+/* 2026-12-14 촬영팀 바둑판: 가운데 가로(4:3) 안내 틀은 쓰지 않음 — 틀 선·모서리만 숨기고, 타이머·안내 글 자리는 그대로 */
+.shoot-capture.is-video.is-grid .shoot-vframe {
+  border-color: transparent !important;
+}
+.shoot-capture.is-video.is-grid .shoot-vframe .shoot-corner {
+  display: none;
+}
