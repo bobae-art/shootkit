@@ -33,7 +33,7 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 2. **`edit`·`manifest` 저장** — `shoots` 표에 `edit jsonb`, `manifest jsonb`, `edit_status text`(queued · editing · done · failed) 칸 추가.
 3. **manifest.json 파일** — submit 때 `shoots/{id}/manifest.json` 으로도 저장(각 clip 에 `url`·`size` 붙여서) → AI 편집기가 이 파일 하나만 읽으면 되게.
 4. **영상 개수 한도** — 지금 영상 12개까지만 받아요. 촬영팀은 필수만 14개, 최대 90칸이라 **최소 100개**로 올려 주세요.
-5. **소재지·차량번호** — 2026-12-14부터 소재지는 선택이에요(앱은 아예 받지 않고, 웹도 안 고르면 `sido: "미입력"`). 딜러·촬영팀 모두 `region.sido` 가 `"미입력"` 이어도 받아 주세요. 대신 ①에 `vehicle: { carNo, carName }` 이 함께 와요(차량번호 필수, 차량명 선택).
+5. **소재지·차량번호** — 2026-12-15부터 소재지 칸은 앱·웹 모두 없어요(항상 `sido: "미입력"`). 딜러·촬영팀 모두 `region.sido` 가 `"미입력"` 이어도 받아 주세요. 대신 ①에 `vehicle: { carNo, carName }` 이 함께 와요(차량번호 필수, 차량명 선택).
 6. (선택) AI 편집이 끝나면 `editStatus: "done"` 과 완성 영상 주소(`result.url`)를 ④ 로 볼 수 있게.
 
 규격대로 받는 시험 서버: `shootkit-api/시험용_AI편집_서버.mjs` (node 하나로 실행, 내 컴퓨터에서만). 웹·앱 둘 다 이 서버로 끝까지 올라가는 것을 확인했어요.
@@ -94,7 +94,7 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 
 > **앱 · 웹 같은 모양(2026-12-15)**: 직원은 앱으로도, 웹으로도 찍어요. 어느 쪽으로 찍든 **서버가 받는 칸 이름과 구조는 똑같아요**(파일 이름 규칙 `nn-칸_이름.mp4/jpg` 도 같음). 다른 것은 아래뿐이에요.
 > - `client`: 앱 = `bbm-shorts-staff-android`, 웹 = `nuxt-shootkit` (어디서 찍었는지)
-> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`·`region`(웹만 적을 수 있음), `conditions`는 2026-12-15부터 앱·웹 모두 늘 `[]`(오픈카·전기차 고르기를 없애고 모든 칸을 보여 줌)
+> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`(웹만 적을 수 있음), `region`은 2026-12-15부터 앱·웹 모두 소재지 칸이 없어 늘 `null`(①의 `region` 은 `{ sido: "미입력", gugun: null }`), `conditions`는 2026-12-15부터 앱·웹 모두 늘 `[]`(오픈카·전기차 고르기를 없애고 모든 칸을 보여 줌)
 > - 매물번호 · 직원 이름은 2026-12-15부터 앱 · 웹 모두 보내지 않아요.
 > - 시각(`createdAt`·`recordedAt`·`takenAt`)은 모두 UTC(끝이 `Z`)
 > - ① 처음 요청(`POST /api/shoots`)의 manifest 는 `file` 이 `null`, ③ 등록 확인(`submit`)의 manifest 에 실제 파일 이름이 들어가요.
