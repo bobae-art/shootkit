@@ -16,7 +16,7 @@ export function apiBase(): string {
 export const uploadOn = () => Boolean(apiBase());
 
 /** name: 파일 이름에 쓸 칸 이름(촬영팀 영상 = 「컵홀더」처럼 칸 이름, 없으면 key) */
-export type UpItem = { n: number; kind: "photo" | "video"; label: string; src: string; key: string; name?: string };
+export type UpItem = { n: number; kind: "photo" | "video"; label: string; src: string; key: string; name?: string; /** 사진 칸 id(manifest.photos[].slot) */ slot?: string };
 export type UpState = { id: string | null; done: Record<string, string>; failed: string[] };
 export type UpProgress = { done: number; total: number; pct: number; label: string };
 export type UpResult = { id: string; photos: number; videos: number; submittedAt: string; edit: EditRequest | null };

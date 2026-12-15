@@ -1,6 +1,7 @@
 // AI 자동 편집 맡기기(2026-12-14): 영상마다 「이 영상은 컵홀더」를 알려 주는 설명 JSON(manifest).
 // AI가 영상을 열어 보기 전에 칸 이름·위치·촬영 안내·편집 규칙(ruleId)을 알 수 있게 해서 분석 시간을 줄인다.
 // 앱(bbm-shorts-staff lib/ai_upload.dart)과 같은 모양. 규격: docs/ai-edit-upload.md
+// 2026-12-15: 앱 · 웹 어느 쪽으로 찍어도 서버가 받는 JSON 항목이 같도록 맞췄다(없는 값은 null). aiHint 는 합니다체.
 import { def, type Notes } from "./core";
 import type { VideoStage } from "./stages";
 import { OPT_VERSION, OPT_ZONES, optOf, priorityLabel } from "./video-options";
@@ -43,6 +44,10 @@ export type ManifestClip = {
   order: number | null;
   durationSec: number;
   note: string | null;
+  /** 같은 칸을 몇 번째로 찍었는지(앱만 셈, 웹은 null) */
+  take: number | null;
+  /** 찍은 시각(앱만 앎, 웹은 null) */
+  recordedAt: string | null;
   aiHint: string;
 };
 
@@ -69,7 +74,9 @@ export function clipInfo(n: number, stage: VideoStage | undefined, durationSec: 
       order: opt.order,
       durationSec: Math.round(durationSec * 10) / 10,
       note,
-      aiHint: `이 영상은 「${opt.label}」 장면이에요 (${zone.label} › ${group.label}). 촬영 안내: ${opt.desc}${opt.ruleId ? ` · 편집 규칙: ${opt.ruleId}` : ""}${note ? ` · 촬영자 메모: ${note}` : ""}`,
+      take: null,
+      recordedAt: null,
+      aiHint: `이 영상은 「${opt.label}」 장면입니다 (${zone.label} › ${group.label}). 촬영 안내: ${opt.desc}${opt.ruleId ? ` · 편집 규칙: ${opt.ruleId}` : ""}${note ? ` · 촬영자 메모: ${note}` : ""}`,
     };
   }
   const d = stage ? def(stage) : null;
@@ -91,17 +98,24 @@ export function clipInfo(n: number, stage: VideoStage | undefined, durationSec: 
     order: null,
     durationSec: Math.round(durationSec * 10) / 10,
     note,
-    aiHint: imported ? "앨범에서 불러온 영상이에요. 어떤 장면인지는 영상을 보고 판단해 주세요." : `이 영상은 「${label}」 장면이에요.${desc ? ` 촬영 안내: ${desc}` : ""}${note ? ` · 촬영자 메모: ${note}` : ""}`,
+    take: null,
+    recordedAt: null,
+    aiHint: imported ? "앨범에서 불러온 영상입니다. 어떤 장면인지는 영상을 보고 판단해 주십시오." : `이 영상은 「${label}」 장면입니다.${desc ? ` 촬영 안내: ${desc}` : ""}${note ? ` · 촬영자 메모: ${note}` : ""}`,
   };
 }
 
 /** 사진 한 장의 설명(2026-12-15): 촬영팀은 사진만 찍어도 AI로 보낼 수 있다 */
-export type ManifestPhoto = { n: number; file: string | null; label: string; aiHint: string };
-export const photoInfo = (n: number, label: string): Omit<ManifestPhoto, "file"> => ({
+/** slot = 사진 칸 id(앱과 같은 이름, 예: front-left-45 · other), takenAt = 찍은 시각(웹은 모름 → null) */
+export type ManifestPhoto = { n: number; file: string | null; slot: string; label: string; takenAt: string | null; aiHint: string };
+export const photoInfo = (n: number, label: string, slot: string): Omit<ManifestPhoto, "file"> => ({
   n,
+  slot,
   label,
-  aiHint: label === "기타" ? "어느 부위인지 정하지 않은 사진이에요. 사진을 보고 판단해 주세요." : `이 사진은 「${label}」 사진이에요.`,
+  takenAt: null,
+  aiHint: label === "기타" ? "어느 부위인지 정하지 않은 사진입니다. 사진을 보고 판단해 주십시오." : `이 사진은 「${label}」 사진입니다.`,
 });
+/** 필수 영상 칸 수(옵션 촬영표 기준) — 앱 summary.requiredTotal 과 같은 값 */
+const REQUIRED_TOTAL = OPT_ZONES.reduce((t, z) => t + z.groups.reduce((u, g) => u + g.items.filter((i) => i.required).length, 0), 0);
 
 export function buildManifest(o: {
   role: "dealer" | "crew";
@@ -113,6 +127,8 @@ export function buildManifest(o: {
   photos?: Omit<ManifestPhoto, "file">[];
   photoOf?: (n: number) => string | null;
   photoCount: number;
+  /** 이 촬영의 폰 안 번호(이어 올리기 · 중복 확인용) */
+  localShootId: string;
 }) {
   const clips = o.clips.map((c) => ({ ...c, file: o.fileOf?.(c.n)?.split("/").pop() ?? null }));
   const photos = (o.photos ?? []).map((ph) => ({ ...ph, file: o.photoOf?.(ph.n)?.split("/").pop() ?? null }));
@@ -121,14 +137,22 @@ export function buildManifest(o: {
     purpose: o.edit.mode === "ai" ? "ai_edit" : "phone_edit",
     client: "nuxt-shootkit",
     role: o.role,
+    localShootId: o.localShootId,
     createdAt: new Date().toISOString(),
     catalogVersion: OPT_VERSION,
-    vehicle: o.vehicle ? { carName: o.vehicle.carName.trim(), carNo: o.vehicle.carNo.trim() } : null,
+    // listingId(매물번호) · conditions(오픈카만 · 전기차만)는 앱에서만 고른다 → 웹은 null · []
+    vehicle: o.vehicle ? { carName: o.vehicle.carName.trim(), carNo: o.vehicle.carNo.trim(), listingId: null, conditions: [] as string[] } : null,
     region: o.region,
     edit: o.edit,
     clips,
     photos,
-    summary: { clipCount: clips.length, totalSec: Math.round(clips.reduce((t, c) => t + c.durationSec, 0) * 10) / 10, photoCount: o.photoCount },
+    summary: {
+      photoCount: o.photoCount,
+      clipCount: clips.length,
+      totalSec: Math.round(clips.reduce((t, c) => t + c.durationSec, 0) * 10) / 10,
+      requiredDone: clips.filter((c) => c.required).length,
+      requiredTotal: REQUIRED_TOTAL,
+    },
   };
 }
 export type Manifest = ReturnType<typeof buildManifest>;
