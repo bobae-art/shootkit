@@ -19,7 +19,7 @@ import ProgressSheet from "./ProgressSheet.vue";
 import ShortsMaker from "./ShortsMaker.vue";
 import UploadSheet from "./UploadSheet.vue";
 import EditChoice from "./EditChoice.vue";
-import { buildManifest, clipInfo, safeName, type EditRequest, type Vehicle } from "../../lib/ai-manifest";
+import { buildManifest, photoInfo, clipInfo, safeName, type EditRequest, type Vehicle } from "../../lib/ai-manifest";
 import { UploadError, uploadOn, uploadShoot, type UpItem, type UpProgress, type UpResult, type UpState } from "../../lib/upload";
 import { carNoError, carNoValid, normCarNo } from "../../lib/car-no";
 import { useDragSwap } from "../../composables/useDragSwap";
@@ -329,7 +329,11 @@ const photosOk = computed(() => (ENFORCE ? requiredOk.value : readyPhotos.value 
 const needCount = computed(() => (ENFORCE ? needPhotos.value : Math.max(0, PUBLISH_MIN - photos.value.length)));
 /** 강제를 끈 키트에서 장수는 찼는데 아직 올리는 중 */
 const waitUpload = computed(() => !ENFORCE && !photosOk.value && photos.value.length >= PUBLISH_MIN);
-const canPublish = computed(() => photosOk.value && carOk.value);
+// 촬영팀(2026-12-15): 사진만 또는 영상만 찍어도 AI로 보낼 수 있다(사진 1장 조건 없음)
+const isCrew = computed(() => PLUS && role.value === "crew");
+const crewHas = computed(() => readyPhotos.value > 0 || videoClips.value.length > 0);
+const mediaOk = computed(() => (isCrew.value && !FROM_REG ? crewHas.value : photosOk.value));
+const canPublish = computed(() => mediaOk.value && carOk.value);
 // 사진 장수가 바뀌면 경고를 끈다(다시 모자라도 등록하기를 누르기 전에는 빨갛게 하지 않음)
 watch(
   () => photos.value.length,
@@ -715,6 +719,11 @@ const publish = () => {
     // 덜 찬 것(차량번호 → 필수 사진 순)으로 올려 보내고 그 칸을 빨갛게 한다.
     tried.value = true;
     if (!carOk.value) return askCarNo();
+    if (!mediaOk.value && isCrew.value) {
+      mediaRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+      notify(photos.value.length ? "사진을 올리고 있어요. 잠시 뒤 다시 눌러 주세요" : "사진이나 영상을 먼저 찍어 주세요");
+      return;
+    }
     if (!photosOk.value) {
       mediaRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
       notify(ENFORCE ? `필수 사진 ${needPhotos.value}장을 더 찍어 주세요` : waitUpload.value ? "사진을 올리고 있어요. 잠시 뒤 다시 눌러 주세요" : `사진을 ${needCount.value}장 이상 올려 주세요`);
@@ -723,8 +732,9 @@ const publish = () => {
   }
   if (FROM_REG && REG_BACK) return void sendToRegister();
   // 2026-10-31: 서버 주소가 있으면 실제로 올린다(임시 무료 서버). 없으면 예전처럼 시안 안내.
-  // 2026-12-14: 촬영팀만 — 영상이 있으면 먼저 「숏폼을 어떻게 만들까요?」(AI 자동 편집 / 폰에서 직접). 딜러는 예전 그대로
-  if (PLUS && role.value === "crew" && videoClips.value.length) return void (editPick.value = true);
+  // 2026-12-14: 촬영팀만 — 먼저 「어떻게 만들까요?」(AI 자동 편집 / 폰에서 직접). 딜러는 예전 그대로
+  // 2026-12-15: 영상이 없어도(사진만) 촬영팀은 AI로 보낼 수 있다
+  if (isCrew.value) return void (editPick.value = true);
   if (PLUS && uploadOn()) return void startUpload();
   if (canAutoShorts.value) {
     doneAsk.value = true;
@@ -808,7 +818,7 @@ const startUpload = async () => {
       editReq.value
         ? {
             edit: editReq.value,
-            manifest: (fileOf) =>
+            manifest: (fileOf, photoOf) =>
               buildManifest({
                 role: role.value === "crew" ? "crew" : "dealer",
                 edit: editReq.value!,
@@ -816,6 +826,8 @@ const startUpload = async () => {
                 region: region.value ? { sido: region.value.sido, gugun: region.value.gu || null } : null,
                 clips: videoClips.value,
                 fileOf,
+                photos: items.filter((i) => i.kind === "photo").map((i) => photoInfo(i.n, i.label)),
+                photoOf,
                 photoCount: items.filter((i) => i.kind === "photo").length,
               }),
           }
@@ -1121,8 +1133,9 @@ const leaveSave = async () => {
           <!-- 2026-10-29 컨설팅: 사진 아이콘이 「사진 추가」로 읽혀 키트는 저장(책갈피) 아이콘 -->
           <button type="button" class="shoot-savedraft" @click="saveDraft"><Mask :src="PLUS ? icon('chotot', 'chotot-common-bookmark.svg') : rd('image-post-outline')" />임시저장</button>
           <button type="button" :class="`shoot-publish ${canPublish ? '' : 'is-disabled'}`" :aria-disabled="!canPublish" @click="publish">
-            <template v-if="canPublish">{{ FROM_REG ? "등록 화면으로 보내기" : "등록하기" }}</template>
+            <template v-if="canPublish">{{ FROM_REG ? "등록 화면으로 보내기" : isCrew ? "AI로 보내기" : "등록하기" }}</template>
             <span v-else-if="!carOk" class="shoot-publish__need">차량번호를 먼저 적어 주세요</span>
+            <span v-else-if="isCrew && !mediaOk" class="shoot-publish__need">{{ photos.length ? "사진을 올리고 있어요" : "사진이나 영상을 찍어 주세요" }}</span>
             <span v-else-if="!photosOk" class="shoot-publish__need">{{ ENFORCE ? `필수 사진 ${needPhotos}장 더 찍어 주세요` : waitUpload ? "사진을 올리고 있어요" : `사진을 ${needCount}장 이상 올려 주세요` }}</span>
             <span v-else class="shoot-publish__need">차량번호를 적어 주세요</span>
           </button>
@@ -1244,7 +1257,7 @@ const leaveSave = async () => {
         @cancel="doneAsk = false"
         @ok="startAutoShorts"
       />
-      <EditChoice v-if="editPick" :clips="videoClips" :can-upload="uploadOn()" :vehicle="aiVehicle" @close="editPick = false" @pick="onEditPick" />
+      <EditChoice v-if="editPick" :clips="videoClips" :photo-count="readyPhotos" :can-upload="uploadOn()" :vehicle="aiVehicle" @close="editPick = false" @pick="onEditPick" />
       <UploadSheet
         v-if="upPhase"
         :phase="upPhase"

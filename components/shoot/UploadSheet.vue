@@ -47,7 +47,7 @@ const viewUrl = computed(() => {
       <template v-else-if="result">
         <h2 id="shoot-upload-t">{{ result.edit?.mode === "ai" ? "AI 편집을 요청했어요" : "등록했어요" }}</h2>
         <p class="shoot-upload__sub">사진 {{ result.photos }}장{{ result.videos ? ` · 영상 ${result.videos}개` : "" }} · 확인 번호 <b>{{ code }}</b></p>
-        <p v-if="result.edit?.mode === 'ai'" class="shoot-upload__note">영상(파일 이름 = 칸 이름)과 차량·영상 정보(JSON)가 올라갔어요. AI 편집 차례를 기다리는 중이에요.</p>
+        <p v-if="result.edit?.mode === 'ai'" class="shoot-upload__note">사진·영상과 차량·촬영 정보(JSON)가 올라갔어요. AI 편집 차례를 기다리는 중이에요.</p>
         <p class="shoot-upload__note">임시 시험 서버에 올렸어요. 시험이 끝나면 지워질 수 있어요.</p>
         <a class="shoot-upload__link" :href="viewUrl" target="_blank" rel="noopener">올린 내용 보기</a>
         <div class="shoot-upload__row">
