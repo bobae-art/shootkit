@@ -816,9 +816,41 @@ const upItems = (): UpItem[] => {
   }
   return list;
 };
+// 2026-12-15: 올리던 중 새로고침·브라우저 닫힘이 있어도 같은 요청으로 이어 올린다(서버에 같은 차가 2건 생기지 않게).
+// 올린 상태를 폰(localStorage)에 두고, 같은 차·같은 사진·영상이면 그 상태를 다시 쓴다.
+const UP_KEY = "bbm-shootkit-upload";
+type UpSaved = { sig: string; state: UpState; lid: string; at: string };
+const upSig = (items: UpItem[]) =>
+  JSON.stringify({ c: carNo.value, n: carName.value, r: region.value ? [region.value.sido, region.value.gu] : null, e: editReq.value?.mode ?? null, i: items.map((i) => [i.key, i.kind, i.label]) });
+const readUpSaved = (): UpSaved | null => {
+  try {
+    return JSON.parse(localStorage.getItem(UP_KEY) || "null");
+  } catch {
+    return null;
+  }
+};
+const saveUp = (sig: string) => {
+  try {
+    localStorage.setItem(UP_KEY, JSON.stringify({ sig, state: upState, lid: localShootId, at: shootStartedAt } satisfies UpSaved));
+  } catch {}
+};
+const dropUp = () => {
+  try {
+    localStorage.removeItem(UP_KEY);
+  } catch {}
+};
 const startUpload = async () => {
   const items = upItems();
   if (!items.length || !carOk.value) return;
+  const sig = upSig(items);
+  if (!upState.id) {
+    const sv = readUpSaved();
+    if (sv?.sig === sig && sv.state?.id) {
+      upState = { id: sv.state.id, done: { ...sv.state.done }, failed: [] };
+      localShootId = sv.lid;
+      shootStartedAt = sv.at;
+    }
+  }
   upError.value = "";
   upPhase.value = "up";
   upProgress.value = { done: 0, total: items.length, pct: 0, label: "준비" };
@@ -828,7 +860,10 @@ const startUpload = async () => {
       { role: role.value === "crew" ? "crew" : "dealer", region: region.value ? { sido: region.value.sido, gugun: region.value.gu || null } : { sido: "미입력", gugun: null }, vehicle: aiVehicle.value },
       items,
       upState,
-      (pr) => (upProgress.value = pr),
+      (pr) => {
+        upProgress.value = pr;
+        saveUp(sig);
+      },
       editReq.value
         ? {
             edit: editReq.value,
@@ -851,8 +886,10 @@ const startUpload = async () => {
     );
     upResult.value = r;
     upPhase.value = "done";
+    dropUp();
     await dropAuto();
   } catch (e) {
+    if (upState.id) saveUp(sig);
     upError.value = e instanceof UploadError ? (e.code === "partial" && upState.failed.length ? `${e.message} (${upState.failed.slice(0, 3).join(" · ")}${upState.failed.length > 3 ? " 등" : ""})` : e.message) : "알 수 없는 문제로 멈췄습니다.";
     upPhase.value = "fail";
   }
@@ -863,6 +900,7 @@ const upShorts = () => {
   startAutoShorts();
 };
 const upFresh = () => {
+  dropUp();
   localShootId = newLocalId();
   shootStartedAt = new Date().toISOString();
   void clearTake();
