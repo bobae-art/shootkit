@@ -72,7 +72,7 @@ watch(
 );
 // 2026-11-04: 플래시를 지원하지 않는 카메라(렌즈)면 켜지 않고 알려 준다
 const onFlash = () => {
-  if (stream.value && !torchSupported.value) return void notify("지금 카메라는 플래시를 켤 수 없어요" + (lenses.value.length ? " · 1×(기본)에서 다시 눌러 주세요" : ""));
+  if (stream.value && !torchSupported.value) return void notify("지금 카메라는 플래시를 켤 수 없습니다" + (lenses.value.length ? " · 1×(기본)에서 다시 눌러 주십시오" : ""));
   flash.value = !flash.value;
 };
 const videoRef = ref<HTMLDivElement | null>(null);
@@ -193,7 +193,7 @@ const shoot = () => {
   const prev = slotShots.value[sel.value];
   const isReplace = Boolean(prev && session.value.picked.includes(prev.id));
   if (!isReplace && props.existing.length + session.value.picked.length >= MAX_PHOTOS) {
-    notify(`사진은 최대 ${MAX_PHOTOS}장까지 올릴 수 있어요`);
+    notify(`사진은 최대 ${MAX_PHOTOS}장까지 올릴 수 있습니다`);
     return;
   }
   const video = videoRef.value?.querySelector("video");
@@ -211,7 +211,7 @@ const shoot = () => {
     } else real = grabFrame(video);
   }
   if (!real && !ALLOW_FAKE) {
-    notify("카메라 화면이 뜨면 찍을 수 있어요");
+    notify("카메라 화면이 뜨면 찍을 수 있습니다");
     return;
   }
   const src = real || placeholderShot(itemLabel(label), session.value.shots.length + props.existing.length);
@@ -263,7 +263,7 @@ const togglePick = (id: string) => {
     return;
   }
   if (props.existing.length + s.picked.length >= MAX_PHOTOS) {
-    notify(`사진은 최대 ${MAX_PHOTOS}장까지 올릴 수 있어요`);
+    notify(`사진은 최대 ${MAX_PHOTOS}장까지 올릴 수 있습니다`);
     return;
   }
   session.value = { ...s, picked: [...s.picked, id] };
@@ -291,11 +291,11 @@ const importFiles = async (files: FileList | null) => {
       failed += 1;
     }
   }
-  if (failed) notify(`${failed}장은 열 수 없는 사진이라 빼고 불러왔어요`);
+  if (failed) notify(`${failed}장은 열 수 없는 사진이라 빼고 불러왔습니다`);
   if (!photos.length || !alive) return;
   const s = session.value;
   const room = MAX_PHOTOS - props.existing.length - s.picked.length;
-  if (photos.length > room) notify(`사진은 최대 ${MAX_PHOTOS}장까지 올릴 수 있어요`);
+  if (photos.length > room) notify(`사진은 최대 ${MAX_PHOTOS}장까지 올릴 수 있습니다`);
   session.value = { ...s, imported: [...photos, ...s.imported], picked: [...s.picked, ...photos.slice(0, Math.max(0, room)).map((p) => p.id)] };
   // 불러온 사진도 품질 검사(알림 카드 없이 칸 딱지만)
   if (PLUS) for (const p of photos) void checkPhoto(p.src).then((qc) => alive && setQc(p.id, qc));
@@ -328,7 +328,7 @@ const slotShot = (i: number) => (shotPicked(slotShots.value[i]) ? slotShots.valu
 
 <template>
   <div ref="rootRef" class="shoot-layer shoot-capture" v-on="swipe" @pointerdown.capture="PLUS && askTilt()">
-    <div class="shoot-rotate-hint" role="status"><Mask :src="rd('rotate-image-outline')" />{{ isLandscape ? "휴대폰을 세로로 든 채 가로 틀에 맞춰 주세요" : "휴대폰을 세로로 들어 주세요" }}<small v-if="isLandscape">가로 사진은 화면의 4:3 틀 안이 저장돼요</small></div>
+    <div class="shoot-rotate-hint" role="status"><Mask :src="rd('rotate-image-outline')" />{{ isLandscape ? "휴대폰을 세로로 든 채 가로 틀에 맞춰 주십시오" : "휴대폰을 세로로 들어 주십시오" }}<small v-if="isLandscape">가로 사진은 화면의 4:3 틀 안이 저장됩니다</small></div>
     <header class="shoot-top">
       <button type="button" class="shoot-icon-btn" aria-label="닫기" @click="onClickClose">
         <Mask :src="rd('close-outline')" />
@@ -386,13 +386,13 @@ const slotShot = (i: number) => (shotPicked(slotShots.value[i]) ? slotShots.valu
           v-if="hiddenReq.length && ENFORCE"
           type="button"
           class="shoot-rail-more"
-          :aria-label="`오른쪽에 ${reqLabel()} 칸 ${hiddenReq.length}개 더 있어요`"
+          :aria-label="`오른쪽에 ${reqLabel()} 칸 ${hiddenReq.length}개 더 있습니다`"
           @click="sel = hiddenReq[0]"
         >+{{ hiddenReq.length }}</button>
         <!-- 촬영 후 품질 검사 알림(2026-10-31): 칸 줄 바로 위. 다시 찍기 = 그 칸으로 돌아가기 -->
         <div v-if="PLUS && qcCard" class="shoot-qc-card" role="status">
           <p><b>{{ QC_TEXT[qcCard.issue] }}</b><span>{{ QC_TIP[qcCard.issue] }}</span></p>
-          <button type="button" class="shoot-qc-card__keep" @click="qcCard = null">그대로 둘게요</button>
+          <button type="button" class="shoot-qc-card__keep" @click="qcCard = null">그대로 두겠습니다</button>
           <button type="button" class="shoot-qc-card__retake" @click="retakeQc">다시 찍기</button>
         </div>
       </div>
@@ -403,8 +403,8 @@ const slotShot = (i: number) => (shotPicked(slotShots.value[i]) ? slotShots.valu
             :class="`shoot-plate ${plate && !heroLock ? 'is-on' : ''} ${heroLock ? 'is-locked' : ''}`"
             :aria-pressed="plate && !heroLock"
             :aria-disabled="heroLock"
-            :title="heroLock ? '대표 사진은 번호판이 보여야 해요' : undefined"
-            @click="heroLock ? notify('대표 사진은 번호판이 보여야 해요 · 다른 각도에서 가릴 수 있어요') : (plate = !plate)"
+            :title="heroLock ? '대표 사진은 번호판이 보여야 합니다' : undefined"
+            @click="heroLock ? notify('대표 사진은 번호판이 보여야 합니다 · 다른 각도에서 가릴 수 있습니다') : (plate = !plate)"
           >
             <span class="shoot-plate__ico" aria-hidden="true">
               <i />
@@ -414,7 +414,7 @@ const slotShot = (i: number) => (shotPicked(slotShots.value[i]) ? slotShots.valu
           <button
             type="button"
             class="shoot-shutter"
-            :aria-label="atCap ? `사진 찍기 (최대 ${MAX_PHOTOS}장이라 더 찍을 수 없어요)` : '사진 찍기'"
+            :aria-label="atCap ? `사진 찍기 (최대 ${MAX_PHOTOS}장이라 더 찍을 수 없습니다)` : '사진 찍기'"
             :disabled="atCap"
             @click="shoot"
           >
@@ -458,7 +458,7 @@ const slotShot = (i: number) => (shotPicked(slotShots.value[i]) ? slotShots.valu
     <!-- 2026-10-26 크로스체크: 사진 화면도 권한을 거절하면 따로 된 안내 화면(대체 그림을 실제 사진처럼 올리지 않게) -->
     <Confirm
       v-if="askClose"
-      :text="`찍은 사진 ${session.picked.length}장을 올리지 않고 나갈까요?`"
+      :text="`찍은 사진 ${session.picked.length}장을 올리지 않고 나가시겠습니까?`"
       cancel-text="계속 찍기"
       ok-text="버리고 나가기"
       @cancel="askClose = false"

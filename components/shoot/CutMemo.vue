@@ -53,11 +53,11 @@ const stopAll = () => {
 
 const start = async () => {
   if (recording.value) return stopAll();
-  if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) return emit("notify", "이 브라우저에서는 음성 메모를 녹음할 수 없어요 · 글로 적어 주세요");
+  if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) return emit("notify", "이 브라우저에서는 음성 메모를 녹음할 수 없습니다 · 글로 적어 주십시오");
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch {
-    return emit("notify", "마이크 사용을 허용해야 음성 메모를 남길 수 있어요");
+    return emit("notify", "마이크 사용을 허용해야 음성 메모를 남길 수 있습니다");
   }
   chunks = [];
   const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((m) => MediaRecorder.isTypeSupported(m));
@@ -73,8 +73,8 @@ const start = async () => {
       if (startNote.audio?.startsWith("blob:")) URL.revokeObjectURL(startNote.audio);
       emit("change", { ...startNote, audio: URL.createObjectURL(blob), audioSec, ...(asrFinal.trim() ? { text: (asrBase + asrFinal).trim().slice(0, NOTE_MAX) } : {}) }, startKey);
       asrNote.value = Boolean(asrFinal.trim());
-      emit("notify", asrFinal.trim() ? `음성 메모 ${audioSec}초 · 받아쓰기 초안을 글 칸에 넣었어요` : `음성 메모 ${audioSec}초를 남겼어요`);
-    } else emit("notify", "너무 짧아요 · 1초 넘게 말해 주세요");
+      emit("notify", asrFinal.trim() ? `음성 메모 ${audioSec}초 · 받아쓰기 초안을 글 칸에 넣었습니다` : `음성 메모 ${audioSec}초를 남겼습니다`);
+    } else emit("notify", "너무 짧습니다 · 1초 넘게 말해 주십시오");
   };
   rec.start();
   recording.value = true;
@@ -137,8 +137,8 @@ onBeforeUnmount(stopAll);
       <span>{{ cur.audioSec }}초</span>
       <button type="button" aria-label="음성 메모 지우기" @click="clearAudio">지우기</button>
     </div>
-    <p v-if="recording" class="shoot-memo__hint is-rec">녹음 중 · 최대 {{ NOTE_AUDIO_MAX }}초 · 다시 누르면 끝나요<template v-if="asrAvail"> · 말한 내용은 받아쓰기 초안으로 글 칸에 들어가요(브라우저 음성 인식 · 제공사 서버 경유)</template></p>
-    <p v-else-if="asrNote" class="shoot-memo__hint">받아쓰기 초안이에요 · 틀린 곳은 고쳐 주세요</p>
-    <p v-else class="shoot-memo__hint">기본은 내부 메모(딜러·촬영팀만 봄)예요. 공개를 켜면 매물 상세와 쇼츠 자막 초안에 쓰여요.</p>
+    <p v-if="recording" class="shoot-memo__hint is-rec">녹음 중 · 최대 {{ NOTE_AUDIO_MAX }}초 · 다시 누르면 끝납니다<template v-if="asrAvail"> · 말한 내용은 받아쓰기 초안으로 글 칸에 들어갑니다(브라우저 음성 인식 · 제공사 서버 경유)</template></p>
+    <p v-else-if="asrNote" class="shoot-memo__hint">받아쓰기 초안입니다 · 틀린 곳은 고쳐 주십시오</p>
+    <p v-else class="shoot-memo__hint">기본은 내부 메모(딜러·촬영팀만 봄)입니다. 공개를 켜면 매물 상세와 쇼츠 자막 초안에 쓰입니다.</p>
   </section>
 </template>

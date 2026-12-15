@@ -78,7 +78,7 @@ const toggleWish = (id: string, on?: boolean) => {
   else s.delete(id);
   wish.value = s;
   saveWish();
-  say(next ? "찜했어요" : "찜을 풀었어요");
+  say(next ? "찜했습니다" : "찜을 풀었습니다");
 };
 let toastT = 0;
 const say = (m: string) => {
@@ -174,7 +174,7 @@ const share = async (s: Short) => {
     if (navigator.share) await navigator.share({ title: s.title, text, url: url.toString() });
     else {
       await navigator.clipboard.writeText(`${text}\n${url}`);
-      say("링크를 복사했어요");
+      say("링크를 복사했습니다");
     }
   } catch {
     /* 사용자가 공유창을 닫음 */

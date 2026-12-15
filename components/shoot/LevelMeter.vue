@@ -14,6 +14,6 @@ const level = computed(() => (tilt.value === null ? null : Math.abs(tilt.value) 
 <template>
   <span v-if="tilt !== null" :class="`shoot-guide__level shoot-level ${level ? 'is-ok' : ''}`" role="status">
     <i :style="{ transform: `rotate(${-tilt}deg)` }" />
-    {{ level ? "수평이 맞았어요" : `${Math.abs(tilt)}° 기울었어요` }}
+    {{ level ? "수평이 맞았습니다" : `${Math.abs(tilt)}° 기울었습니다` }}
   </span>
 </template>

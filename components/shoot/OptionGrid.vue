@@ -49,7 +49,7 @@ const meta = (it: OptItem) => (durOf(it) > 0 ? mmss(durOf(it)) : it.condition ? 
       <span class="shoot-ogrid__x" />
     </header>
     <!-- 2026-12-15 사용자 요청: 사진과 헷갈리지 않게 「영상」임을 분명히 -->
-    <p class="shoot-ogrid__what">이 표는 <b>영상</b>을 찍는 칸이에요. 사진은 등록 화면의 「사진 추가」에서 찍어요.</p>
+    <p class="shoot-ogrid__what">이 표는 <b>영상</b>을 찍는 칸입니다. 사진은 등록 화면의 「사진 추가」에서 찍습니다.</p>
     <div class="shoot-ogrid__sum" role="status">
       <span><b :class="reqDone === reqItems.length ? 'is-ok' : 'is-accent'">{{ reqDone }}/{{ reqItems.length }}</b>필수 영상</span>
       <span><b>{{ doneKeys.length }}</b>찍은 영상</span>
@@ -100,7 +100,7 @@ const meta = (it: OptItem) => (durOf(it) > 0 ? mmss(durOf(it)) : it.condition ? 
     </div>
     <div class="shoot-ogrid__foot">
       <button type="button" class="shoot-ogrid__finish" :disabled="!doneKeys.length" @click="emit('finish')">
-        {{ doneKeys.length ? `촬영 끝내기 · ${doneKeys.length}개 영상` : "칸을 눌러 영상 촬영을 시작해요" }}
+        {{ doneKeys.length ? `촬영 끝내기 · ${doneKeys.length}개 영상` : "칸을 눌러 영상 촬영을 시작합니다" }}
       </button>
     </div>
   </div>

@@ -146,7 +146,7 @@ const save = async (urls: string[], what: string, label: string) => {
   } catch (e) {
     console.error("mp4 저장 실패", e);
     saving.value = null;
-    say("이 브라우저에서는 mp4로 만들 수 없어요");
+    say("이 브라우저에서는 mp4로 만들 수 없습니다");
   }
 };
 type Ready = { blob: Blob; name: string; label: string; odd: boolean };
@@ -160,9 +160,9 @@ const canShareFile = (blob: Blob, name: string) => {
 const deliver = async (x: Ready) => {
   ready.value = null;
   const r = await saveToDevice(x.blob, x.name);
-  if (x.odd && r !== "cancelled") say("저장했어요 · 이 폰은 VP9 방식이라 아이폰·인스타그램에서 안 열릴 수 있어요");
-  else if (r === "downloaded") say(`${x.label} mp4를 저장했어요${savedWhere()}`);
-  else if (r === "shared") say("공유창에서 「동영상 저장」을 누르면 사진첩에 들어가요");
+  if (x.odd && r !== "cancelled") say("저장했습니다 · 이 폰은 VP9 방식이라 아이폰·인스타그램에서 안 열릴 수 있습니다");
+  else if (r === "downloaded") say(`${x.label} mp4를 저장했습니다${savedWhere()}`);
+  else if (r === "shared") say("공유창에서 「동영상 저장」을 누르면 사진첩에 들어갑니다");
 };
 const partLabel = (i: number) => {
   const key = stageKeys.value[i] ?? "video";
@@ -264,7 +264,7 @@ const confirmOk = () => {
       <!-- 큰 저장 버튼(2026-10-26): 찍은 직후 한 번에 전체 영상을 mp4로. 부위별 저장은 위 「저장」 시트 -->
       <button type="button" @click="saveBig">내 폰에 저장<em>mp4 · {{ mmss(total || dur) }}</em></button>
       <!-- 2026-10-29 컨설팅: 사진과 달리 영상 속 번호판은 자동으로 가리지 않는다 -->
-      <p class="shoot-vsave__note">영상 속 번호판은 가려지지 않아요. 올리기 전에 확인해 주세요.</p>
+      <p class="shoot-vsave__note">영상 속 번호판은 가려지지 않습니다. 올리기 전에 확인해 주십시오.</p>
     </div>
     <div class="shoot-bottom is-vpreview">
       <span class="shoot-vtime">{{ mmss(before + t) }}/{{ mmss(dur || total) }}</span>
@@ -279,10 +279,10 @@ const confirmOk = () => {
         <button type="button" class="shoot-done" @click="emit('next')">{{ PLUS ? "이 영상 쓰기" : "다음" }}</button>
       </div>
     </div>
-    <button v-if="missing.length && showContinue" type="button" class="shoot-missing" @click="emit('continue')">아직 {{ missing.length }}개 단계가 남았어요 · {{ missing.join(" · ") }}<b>계속 촬영 ›</b></button>
+    <button v-if="missing.length && showContinue" type="button" class="shoot-missing" @click="emit('continue')">아직 {{ missing.length }}개 단계가 남았습니다 · {{ missing.join(" · ") }}<b>계속 촬영 ›</b></button>
     <Confirm
       v-if="askShorts"
-      :text="`아직 ${missing.length}개 단계가 남았어요(${missing.join(' · ')}). 지금 영상으로 쇼츠를 만들까요?`"
+      :text="`아직 ${missing.length}개 단계가 남았습니다(${missing.join(' · ')}). 지금 영상으로 쇼츠를 만드시겠습니까?`"
       :cancel-text="showContinue ? '계속 촬영' : '취소'"
       ok-text="지금 영상으로 만들기"
       has-dim
@@ -293,7 +293,7 @@ const confirmOk = () => {
     <div v-if="saveOpen" class="shoot-dim is-sheet" role="presentation" @click="saveOpen = false">
       <FocusBox class="shoot-save-sheet" role="dialog" aria-modal="true" aria-labelledby="shoot-save-t" @close="saveOpen = false" @click.stop>
         <strong id="shoot-save-t">내 폰에 저장</strong>
-        <p>mp4 파일로 저장해요. 윤곽선 같은 안내는 영상에 들어가지 않아요.<template v-if="PLUS"> 영상 속 번호판은 가려지지 않아요.</template></p>
+        <p>mp4 파일로 저장합니다. 윤곽선 같은 안내는 영상에 들어가지 않습니다.<template v-if="PLUS"> 영상 속 번호판은 가려지지 않습니다.</template></p>
         <button v-if="parts.length > 1" type="button" class="is-all" @click="save(parts.map((x) => x.u), 'all', '전체 영상')"><span>전체 영상 한 파일로</span><em>{{ mmss(total) }}</em></button>
         <button v-for="x in parts" :key="x.u" type="button" @click="save([x.u], partWhat(x.i), partLabel(x.i))"><span>{{ partLabel(x.i) }}</span><em>{{ mmss(take.durations[x.i] || 0) }}</em></button>
         <button type="button" class="is-cancel" @click="saveOpen = false">닫기</button>
@@ -301,7 +301,7 @@ const confirmOk = () => {
     </div>
     <Confirm
       v-if="ready"
-      :text="`${ready.label} mp4가 준비됐어요. 「저장하기」를 누르면 공유창이 열려요 · 「동영상 저장」을 고르면 사진첩에 들어가요`"
+      :text="`${ready.label} mp4가 준비되었습니다. 「저장하기」를 누르면 공유창이 열립니다 · 「동영상 저장」을 고르면 사진첩에 들어갑니다`"
       cancel-text="닫기"
       ok-text="저장하기"
       @cancel="ready = null"

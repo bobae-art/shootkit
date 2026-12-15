@@ -28,27 +28,27 @@ const viewUrl = computed(() => {
   <div class="shoot-region" @click.self="phase !== 'up' && emit('close')">
     <div ref="box" class="shoot-region__box shoot-upload" role="dialog" aria-modal="true" aria-labelledby="shoot-upload-t">
       <template v-if="phase === 'up'">
-        <h2 id="shoot-upload-t">올리는 중이에요</h2>
+        <h2 id="shoot-upload-t">올리는 중입니다</h2>
         <p class="shoot-upload__sub">{{ progress.done }} / {{ progress.total }}개 · {{ progress.label }}</p>
         <div class="shoot-upload__bar" role="progressbar" :aria-valuenow="progress.pct" aria-valuemin="0" aria-valuemax="100" :aria-label="`업로드 ${progress.pct}%`">
           <i :style="{ width: `${progress.pct}%` }" />
         </div>
-        <p class="shoot-upload__note">화면을 끄거나 다른 앱으로 가면 멈출 수 있어요. 끝날 때까지 이 화면에 있어 주세요.</p>
+        <p class="shoot-upload__note">화면을 끄거나 다른 앱으로 가면 멈출 수 있습니다. 끝날 때까지 이 화면에 있어 주십시오.</p>
       </template>
       <template v-else-if="phase === 'fail'">
-        <h2 id="shoot-upload-t">다 올리지 못했어요</h2>
+        <h2 id="shoot-upload-t">다 올리지 못했습니다</h2>
         <p class="shoot-upload__sub" role="alert">{{ error }}</p>
-        <p class="shoot-upload__note">올린 것은 그대로 두고 남은 것만 다시 올려요.</p>
+        <p class="shoot-upload__note">올린 것은 그대로 두고 남은 것만 다시 올립니다.</p>
         <div class="shoot-upload__row">
           <button type="button" @click="emit('close')">닫기</button>
           <button type="button" class="is-main" data-autofocus @click="emit('retry')">다시 올리기</button>
         </div>
       </template>
       <template v-else-if="result">
-        <h2 id="shoot-upload-t">{{ result.edit?.mode === "ai" ? "AI 편집을 요청했어요" : "등록했어요" }}</h2>
+        <h2 id="shoot-upload-t">{{ result.edit?.mode === "ai" ? "AI 편집을 요청했습니다" : "등록했습니다" }}</h2>
         <p class="shoot-upload__sub">{{ [result.photos ? `사진 ${result.photos}장` : "", result.videos ? `영상 ${result.videos}개` : ""].filter(Boolean).join(" · ") }} · 확인 번호 <b>{{ code }}</b></p>
-        <p v-if="result.edit?.mode === 'ai'" class="shoot-upload__note">사진·영상과 차량·촬영 정보(JSON)가 올라갔어요. AI 편집 차례를 기다리는 중이에요.</p>
-        <p class="shoot-upload__note">임시 시험 서버에 올렸어요. 시험이 끝나면 지워질 수 있어요.</p>
+        <p v-if="result.edit?.mode === 'ai'" class="shoot-upload__note">사진·영상과 차량·촬영 정보(JSON)가 올라갔습니다. AI 편집 차례를 기다리는 중입니다.</p>
+        <p class="shoot-upload__note">임시 시험 서버에 올렸습니다. 시험이 끝나면 지워질 수 있습니다.</p>
         <a class="shoot-upload__link" :href="viewUrl" target="_blank" rel="noopener">올린 내용 보기</a>
         <div class="shoot-upload__row">
           <button type="button" @click="emit('fresh')">새 차 찍기</button>

@@ -36,7 +36,7 @@ const run = async (s: ShowroomStyle) => {
     cache.set(s, out);
     if (style.value === s) result.value = out;
   } catch (e) {
-    error.value = e instanceof ShowroomError ? e.message : "쇼룸 사진을 만들지 못했어요.";
+    error.value = e instanceof ShowroomError ? e.message : "쇼룸 사진을 만들지 못했습니다.";
     result.value = null;
   } finally {
     busy.value = false;
@@ -76,7 +76,7 @@ const onSplit = (e: Event) => (split.value = Number((e.target as HTMLInputElemen
             <small>{{ s.desc }}</small>
           </button>
         </div>
-        <p class="shoot-showroom__note">원본 사진은 그대로 두고 쇼룸 사진을 한 장 더 올려요. 차는 고치지 않고 배경만 바꾸며, 사진에 「쇼룸 배경」 표시가 붙어요. 무료예요.</p>
+        <p class="shoot-showroom__note">원본 사진은 그대로 두고 쇼룸 사진을 한 장 더 올립니다. 차는 고치지 않고 배경만 바꾸며, 사진에 「쇼룸 배경」 표시가 붙습니다. 무료입니다.</p>
       </div>
       <footer class="shoot-upload__row shoot-showroom__foot">
         <button v-if="current" type="button" @click="emit('remove')">쇼룸 사진 빼기</button>

@@ -90,7 +90,7 @@ const showPlate = () => {
   // 한 장에 스티커 하나. 지운 뒤 다시 누르면 마지막 위치·크기·각도 그대로 돌아온다(58 확인).
   const ph = photo.value!;
   // 대표 칸(첫 칸)은 번호판이 보여야 한다(2026-10-29 후속 ④ 결정)
-  if (plateLocked(ph.slot)) return emit("notify", "대표 사진은 번호판이 보여야 해요 · 다른 각도에서 가릴 수 있어요");
+  if (plateLocked(ph.slot)) return emit("notify", "대표 사진은 번호판이 보여야 합니다 · 다른 각도에서 가릴 수 있습니다");
   patch({ sticker: ph.sticker ? { ...ph.sticker, visible: true } : defaultSticker() });
 };
 
@@ -159,7 +159,7 @@ const onReplaceChange = (e: Event) => void replace((e.target as HTMLInputElement
       </div>
       <input ref="replaceEl" type="file" accept="image/*" hidden @change="onReplaceChange" />
       <footer class="shoot-tools">
-        <button type="button" :class="`is-accent ${photo && plateLocked(photo.slot) ? 'is-locked' : ''}`" :aria-disabled="photo ? plateLocked(photo.slot) : false" :title="photo && plateLocked(photo.slot) ? '대표 사진은 번호판이 보여야 해요' : undefined" @click="showPlate"><span class="shoot-plate__ico is-accent" aria-hidden="true"><i /><i /></span>번호판 가리기</button>
+        <button type="button" :class="`is-accent ${photo && plateLocked(photo.slot) ? 'is-locked' : ''}`" :aria-disabled="photo ? plateLocked(photo.slot) : false" :title="photo && plateLocked(photo.slot) ? '대표 사진은 번호판이 보여야 합니다' : undefined" @click="showPlate"><span class="shoot-plate__ico is-accent" aria-hidden="true"><i /><i /></span>번호판 가리기</button>
         <button type="button" @click="tool = 'mosaic'"><Mask :src="rd('view-grid-outline')" cls="is-ring" />모자이크</button>
         <button type="button" @click="tool = 'rotate'"><Mask :src="rd('rotate-image-outline')" />회전</button>
         <button type="button" @click="tool = 'crop'"><Mask :src="rd('crop-outline')" />자르기</button>

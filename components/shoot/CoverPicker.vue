@@ -71,7 +71,7 @@ useLayerEsc(layerRef, () => emit("close"), () => PLUS);
     </header>
     <div class="shoot-view">
       <img v-if="frames[pick]" :class="`shoot-live ${fit ? 'is-fit' : ''}`" :src="frames[pick]" alt="" />
-      <div v-else class="shoot-nocam" role="status">{{ failed && PLUS ? "이 영상에서는 장면을 뽑지 못했어요" : "장면을 고르는 중이에요" }}<small v-if="failed && PLUS">기본 표지로 쓰고, 영상은 그대로 올라가요</small></div>
+      <div v-else class="shoot-nocam" role="status">{{ failed && PLUS ? "이 영상에서는 장면을 뽑지 못했습니다" : "장면을 고르는 중입니다" }}<small v-if="failed && PLUS">기본 표지로 쓰고, 영상은 그대로 올라갑니다</small></div>
       <span class="shoot-pill">영상 표지 선택</span>
       <div class="shoot-cover-strip">
         <button
@@ -89,7 +89,7 @@ useLayerEsc(layerRef, () => emit("close"), () => PLUS);
       </div>
     </div>
     <div class="shoot-bottom is-cover">
-      <span>영상에서 한 장면을 골라 표지로 정해 주세요</span>
+      <span>영상에서 한 장면을 골라 표지로 정해 주십시오</span>
       <button v-if="failed && PLUS && !frames.length" type="button" class="shoot-done" @click="emit('done', plainCover())">기본 표지로 쓰기</button>
       <button v-else type="button" class="shoot-done" :disabled="!frames.length" @click="emit('done', frames[pick])">완료</button>
     </div>

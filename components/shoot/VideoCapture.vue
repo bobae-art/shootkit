@@ -127,7 +127,7 @@ let segBase = 0;
 let mergeTimer = 0;
 // 2026-11-04: 플래시를 지원하지 않는 카메라(렌즈)면 켜지 않고 알려 준다
 const onFlash = () => {
-  if (camStream.value && !torchSupported.value) return void notify("지금 카메라는 플래시를 켤 수 없어요" + (cam.lenses.value.length ? " · 1×(기본)에서 다시 눌러 주세요" : ""));
+  if (camStream.value && !torchSupported.value) return void notify("지금 카메라는 플래시를 켤 수 없습니다" + (cam.lenses.value.length ? " · 1×(기본)에서 다시 눌러 주십시오" : ""));
   flash.value = !flash.value;
 };
 const fileRef = ref<HTMLInputElement | null>(null);
@@ -175,7 +175,7 @@ const onHide = () => {
   if (elapsedNow >= st.min) finishStage(elapsedNow);
   else {
     dropRecording();
-    notify(`화면을 나가서 ${st.label} 녹화를 멈췄어요. 다시 찍어 주세요`);
+    notify(`화면을 나가서 ${st.label} 녹화를 멈췄습니다. 다시 찍어 주십시오`);
   }
 };
 /** 지금 녹화 중인 단계를 저장하지 않고 버린다(전에 찍어 둔 그 단계 영상은 그대로 남는다) */
@@ -199,7 +199,7 @@ function dropRecording() {
 const redoStage = () => {
   if (phase.value !== "recording") return;
   dropRecording();
-  notify(`${def(stages.value[stage.value]).label} 녹화를 버렸어요. 다시 찍어 주세요`);
+  notify(`${def(stages.value[stage.value]).label} 녹화를 버렸습니다. 다시 찍어 주십시오`);
 };
 // 녹화 전 마이크 상태: 시동 소리 · 설명 음성이 담기는지 미리 알려 준다
 const micOn = computed(() => Boolean(camStream.value?.getAudioTracks().some((t) => t.readyState === "live" && t.enabled)));
@@ -228,7 +228,7 @@ onMounted(() => {
           const left = nd.findIndex((d) => d === 0);
           stage.value = left < 0 ? 0 : left;
         }
-        notify(`찍던 영상 ${n}개를 불러왔어요`);
+        notify(`찍던 영상 ${n}개를 불러왔습니다`);
       })
       .catch(() => undefined);
   getLock();
@@ -282,7 +282,7 @@ function finishStage(secs: number) {
     phase.value = "paused";
     elapsed.value = 0;
     gridOpen.value = true;
-    notify(`${def(stages.value[s]).label} ${mmss(next[s])} 저장했어요`);
+    notify(`${def(stages.value[s]).label} ${mmss(next[s])} 저장했습니다`);
     return;
   }
   let remaining = next.findIndex((d, i) => i > s && d === 0);
@@ -339,7 +339,7 @@ function startTimer() {
 function begin() {
   // 실기 대비(2026-10-27): 카메라가 안 켜졌으면 가짜 화면을 녹화하지 않는다
   if (!camStream.value && !ALLOW_FAKE) {
-    notify("카메라 화면이 뜨면 찍을 수 있어요");
+    notify("카메라 화면이 뜨면 찍을 수 있습니다");
     return;
   }
   // 3 · 2 · 1 카운트다운 뒤 녹화(58 확인: 화면 가운데 큰 숫자)
@@ -366,7 +366,7 @@ function startRec() {
     // 카운트다운 동안 카메라가 끊겼으면 가짜 화면을 녹화하지 않는다(2026-10-31 50배 크로스체크)
     if (!camStream.value && !ALLOW_FAKE) {
       phase.value = beforeCount;
-      notify("카메라 화면이 뜨면 찍을 수 있어요");
+      notify("카메라 화면이 뜨면 찍을 수 있습니다");
       return;
     }
     const type = pickRecorderType();
@@ -376,7 +376,7 @@ function startRec() {
       const opts: MediaRecorderOptions = { videoBitsPerSecond: 4_000_000, audioBitsPerSecond: 128_000 };
       r = new MediaRecorder(sourceStream(), type ? { ...opts, mimeType: type } : opts);
     } catch {
-      notify("이 브라우저는 영상 녹화를 지원하지 않아요");
+      notify("이 브라우저는 영상 녹화를 지원하지 않습니다");
       phase.value = durations.value.some(Boolean) ? "paused" : "idle";
       return;
     }
@@ -386,7 +386,7 @@ function startRec() {
     try {
       r.start(500);
     } catch {
-      notify("녹화를 시작하지 못했어요. 다시 눌러 주세요");
+      notify("녹화를 시작하지 못했습니다. 다시 눌러 주십시오");
       phase.value = durations.value.some(Boolean) ? "paused" : "idle";
       return;
     }
@@ -400,11 +400,11 @@ function startRec() {
     nudge.value = 0;
     // 흠집 단계를 다시 찍으면 전에 표시한 흠집은 지운다.
     if (stages.value[stage.value] === "start" && !sourceStream().getAudioTracks().length) {
-      notify("마이크가 꺼져 있어 시동 소리가 녹음되지 않아요");
+      notify("마이크가 꺼져 있어 시동 소리가 녹음되지 않습니다");
     }
     if (stages.value[stage.value] === "damage") {
       marks.value = [];
-      notify("흠집이 보이면 화면을 눌러 표시해 주세요");
+      notify("흠집이 보이면 화면을 눌러 표시해 주십시오");
     }
     phase.value = "recording";
     startTimer();
@@ -416,7 +416,7 @@ function pressMain() {
     if (elapsed.value < defs.value[stage.value].min) {
       // 키트(2026-10-27 컨설팅): 알림을 겹쳐 띄우지 않고, 이미 보이는 「N초 더 찍으면 멈출 수 있어요」를 흔들어 강조한다.
       if (PLUS) nudge.value += 1;
-      else notify("녹화 시간이 부족해요");
+      else notify("녹화 시간이 부족합니다");
       return;
     }
     finishStage(elapsed.value);
@@ -574,12 +574,12 @@ const timelineText = computed(() => {
   const c = cur.value;
   const e = elapsed.value;
   return e < c.min
-    ? `${Math.ceil(c.min - e)}초 더 찍으면 멈출 수 있어요`
+    ? `${Math.ceil(c.min - e)}초 더 찍으면 멈출 수 있습니다`
     : autoStop.value
-      ? `${Math.max(0, Math.ceil(c.max - e))}초 뒤 자동으로 멈춰요`
+      ? `${Math.max(0, Math.ceil(c.max - e))}초 뒤 자동으로 멈춥니다`
       : e < c.max
-        ? `권장 ${c.max}초 · 다 찍으면 직접 멈춰 주세요`
-        : "권장 시간을 넘었어요 · 다 찍었으면 멈춰 주세요";
+        ? `권장 ${c.max}초 · 다 찍으면 직접 멈춰 주십시오`
+        : "권장 시간을 넘었습니다 · 다 찍었으면 멈춰 주십시오";
 });
 /** 번호판이 보이는 바깥 단계(외관 · 흠집 표시 · 타이어 · 휠) */
 // 2026-10-31 상용화 컨설팅(P1): 번호판 안내는 이 폰에서 처음 녹화할 때까지만 보인다(매번 보이면 경고 피로).
@@ -608,12 +608,12 @@ const vhint = computed(() =>
   GRID && optOf(cur.value.key)
     ? optOf(cur.value.key)!.desc
     : isDamage.value
-    ? "흠집·찍힘이 보이면 화면을 눌러 주세요"
+    ? "흠집·찍힘이 보이면 화면을 눌러 주십시오"
     : PLUS && phase.value === "recording" && elapsed.value >= 3 && elapsed.value < 7
-      ? "멋진 장면은 화면을 두 번 눌러 쇼츠용으로 표시해요"
+      ? "멋진 장면은 화면을 두 번 눌러 쇼츠용으로 표시합니다"
       : PLUS
         ? stageDo(cur.value.key)
-        : "촬영 항목이 맞는지 확인해 주세요",
+        : "촬영 항목이 맞는지 확인해 주십시오",
 );
 const srText = computed(() =>
   phase.value === "recording" ? `${cur.value.label} 녹화 중` : phase.value === "paused" ? `${cur.value.label} 촬영 차례` : phase.value === "merging" ? "영상을 합치는 중" : "",
@@ -657,11 +657,11 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
           <div v-if="PLUS" class="shoot-vnotes">
             <p class="shoot-vhint">{{ vhint }}</p>
             <!-- 2026-10-29 컨설팅: 사진과 달리 영상 속 번호판은 가려지지 않는다는 것을 찍기 전에 알린다(바깥을 찍는 단계만) -->
-            <p v-if="phase !== 'recording' && plateStage && !plateSeen" class="shoot-vplate">영상 속 번호판은 자동으로 가려지지 않아요</p>
+            <p v-if="phase !== 'recording' && plateStage && !plateSeen" class="shoot-vplate">영상 속 번호판은 자동으로 가려지지 않습니다</p>
           </div>
           <p v-else class="shoot-vhint">{{ vhint }}</p>
           <span v-if="PLUS && phase === 'recording' && !isDamage && hl.some((x) => x.k === cur.key)" class="shoot-hl-badge" :aria-label="`쇼츠 장면 ${hlCount}곳 표시`">{{ "★ " + hlCount }}</span>
-          <span v-if="hlFlash" class="shoot-hl-flash">★ 쇼츠에 쓸 장면으로 표시했어요</span>
+          <span v-if="hlFlash" class="shoot-hl-flash">★ 쇼츠에 쓸 장면으로 표시했습니다</span>
         </div>
         <template v-if="isDamage && phase === 'recording'">
           <i v-for="(m, i) in marks" :key="i" class="shoot-mark" :style="{ left: `${m.x * 100}%`, top: `${m.y * 100}%` }" aria-hidden="true" />
@@ -720,7 +720,7 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
                 <span class="shoot-recstate"><i aria-hidden="true" />녹화 중</span>
                 <button type="button" class="shoot-redo" @click.stop="redoStage">버리고 다시</button>
               </span>
-              <span v-else-if="phase === 'idle' && camStream" :class="`shoot-mic ${micOn ? 'is-on' : 'is-off'}`">{{ micOn ? "마이크 켜짐" : "마이크 꺼짐" }}<small>{{ micOn ? "소리도 녹음돼요" : "화면만 녹화돼요" }}</small></span>
+              <span v-else-if="phase === 'idle' && camStream" :class="`shoot-mic ${micOn ? 'is-on' : 'is-off'}`">{{ micOn ? "마이크 켜짐" : "마이크 꺼짐" }}<small>{{ micOn ? "소리도 녹음됩니다" : "화면만 녹화됩니다" }}</small></span>
               <span v-else />
             </template>
             <span v-else class="shoot-vcount"><!-- 2026-10-25: 비어 있던 자리에 지금 단계 시간 / 최대 시간 -->{{ msec(phase === "recording" ? elapsed : 0) + " / " + msec(cur.max) }}</span>
@@ -734,13 +734,13 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
       <!-- 2026-10-25 컨설팅 6건: 빈 검은 화면 대신 큰 불러오기 버튼과 다음 할 일 안내 -->
       <div v-if="PLUS" class="shoot-vimport">
         <Mask :src="rd('video-camera-outline')" cls="shoot-vimport__ico" />
-        <strong>찍어 둔 차량 영상을 불러와요</strong>
-        <p>휴대폰에서 영상 1개를 고르면 바로 미리보기로 넘어가요. 거기서 저장하거나 쇼츠로 만들 수 있어요.</p>
+        <strong>찍어 둔 차량 영상을 불러옵니다</strong>
+        <p>휴대폰에서 영상 1개를 고르면 바로 미리보기로 넘어갑니다. 거기서 저장하거나 쇼츠로 만들 수 있습니다.</p>
         <button type="button" class="shoot-vimport__btn" @click="fileRef?.click()">휴대폰 영상 불러오기</button>
-        <small>부위별로 나눠 찍으려면 아래 「촬영」을 눌러 주세요</small>
+        <small>부위별로 나눠 찍으려면 아래 「촬영」을 눌러 주십시오</small>
       </div>
       <template v-else>
-        <div class="shoot-album-banner">휴대폰에 있는 차량 영상을 불러와요</div>
+        <div class="shoot-album-banner">휴대폰에 있는 차량 영상을 불러옵니다</div>
         <div class="shoot-album-grid">
           <button type="button" class="shoot-album-import" @click="fileRef?.click()"><Mask :src="rd('video-camera-outline')" />휴대폰 영상<br />불러오기</button>
         </div>
@@ -757,13 +757,13 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
           <span class="shoot-stage-chip__tag">예시</span>
         </div>
         <div class="shoot-tpl-sheet__text">
-          <strong>{{ cur.label }} 이렇게 찍어 주세요</strong>
+          <strong>{{ cur.label }} 이렇게 찍어 주십시오</strong>
           <p>{{ stageGuide(cur.key).how }}</p>
         </div>
         <button type="button" class="shoot-tpl-sheet__ok" :data-autofocus="true" @click="guide = false">확인</button>
       </FocusBox>
     </div>
-    <div class="shoot-rotate-hint" role="status"><Mask :src="rd('rotate-image-outline')" />휴대폰을 세로로 들어 주세요<small>숏폼(9:16)으로 바로 쓸 수 있게 세로로 찍어요</small></div>
+    <div class="shoot-rotate-hint" role="status"><Mask :src="rd('rotate-image-outline')" />휴대폰을 세로로 들어 주십시오<small>숏폼(9:16)으로 바로 쓸 수 있게 세로로 찍습니다</small></div>
     <OptionGrid
       v-if="GRID && gridOpen && mode === 'cam' && phase !== 'merging'"
       :stages="stages"
@@ -774,10 +774,10 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
       @finish="finish"
     />
     <CoursePicker v-if="pickOpen" :current="stages" :recorded="stages.filter((_, i) => done[i])" @close="pickOpen = false" @apply="onApplyCourse" />
-    <Confirm v-if="askLeave" :text="initial ? '새로 찍은 내용을 버리고 나갈까요?' : '촬영한 영상을 지우고 나갈까요?'" @cancel="askLeave = false" @ok="(!initial && void clearTake(), emit('close'))" />
+    <Confirm v-if="askLeave" :text="initial ? '새로 찍은 내용을 버리고 나가시겠습니까?' : '촬영한 영상을 지우고 나가시겠습니까?'" @cancel="askLeave = false" @ok="(!initial && void clearTake(), emit('close'))" />
     <Confirm
       v-if="askImport"
-      :text="`찍어 둔 ${durations.filter(Boolean).length}개 단계 대신 불러온 영상을 쓸까요? 찍은 영상은 지워져요.`"
+      :text="`찍어 둔 ${durations.filter(Boolean).length}개 단계 대신 불러온 영상을 쓰시겠습니까? 찍은 영상은 지워집니다.`"
       cancel-text="취소"
       ok-text="불러온 영상 쓰기"
       @cancel="askImport = null"
@@ -785,7 +785,7 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
     />
     <Confirm
       v-if="askFinish"
-      :text="GRID ? `아직 안 찍은 필수 영상이 ${leftLabels.length}개 있어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?` : `아직 ${leftLabels.length}개 단계가 남았어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?`"
+      :text="GRID ? `아직 안 찍은 필수 영상이 ${leftLabels.length}개 있습니다(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝내시겠습니까?` : `아직 ${leftLabels.length}개 단계가 남았습니다(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝내시겠습니까?`"
       cancel-text="계속 촬영"
       ok-text="여기까지 끝내기"
       @cancel="askFinish = false"

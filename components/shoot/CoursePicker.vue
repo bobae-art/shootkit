@@ -151,7 +151,7 @@ const addCustom = () => {
   const t = SHOOT.video.customTimes[f.t] ?? SHOOT.video.customTimes[0];
   const key = newCustomKey();
   const d = draft.value;
-  draft.value = { ...d, custom: [...d.custom, { key, label: f.label.trim().slice(0, 10), hint: f.hint.trim().slice(0, 40) || `「${f.label.trim()}」 부분을 천천히 찍어 주세요`, min: t.min, max: t.max }] };
+  draft.value = { ...d, custom: [...d.custom, { key, label: f.label.trim().slice(0, 10), hint: f.hint.trim().slice(0, 40) || `「${f.label.trim()}」 부분을 천천히 찍어 주십시오`, min: t.min, max: t.max }] };
   if (course.value !== "custom") pickCourse("custom");
   const p = picked.value;
   picked.value = p.length >= MAX_EXTRA.value ? p : [...p, key];
@@ -171,7 +171,7 @@ const options = computed(() => [
   ...COURSES.value,
   // 간편 화면에서는 차종 추천을 골랐을 때만 「○○ 추천」 코스로 보인다(직접 고르기 목록은 전문 화면에만).
   ...(pro.value
-    ? [{ key: "custom" as const, label: "직접 고르기", sub: `${basicLabel.value} 뒤에 부위를 더하고 순서를 바꿔요`, stages: [] as VideoStage[] }]
+    ? [{ key: "custom" as const, label: "직접 고르기", sub: `${basicLabel.value} 뒤에 부위를 더하고 순서를 바꿉니다`, stages: [] as VideoStage[] }]
     : course.value === "custom"
       ? [{ key: "custom" as const, label: rec.value ? `${SHOOT.video.recommend.find((r) => r.id === rec.value)?.label} 추천` : "직접 고른 코스", sub: `${basicLabel.value} + 추천 부위`, stages: [] as VideoStage[] }]
       : []),
@@ -189,7 +189,7 @@ const swapped = computed(() => (Object.entries(recReplace.value) as [VideoStage,
 const recMore = computed(() =>
   added.value.length || swapped.value.length
     ? [swapped.value.length ? `바꾸는 부위: ${swapped.value.join(" · ")}` : "", added.value.length ? `더하는 부위: ${added.value.join(" · ")}` : ""].filter(Boolean).join(" · ")
-    : "차종을 고르면 그 차에 맞는 부위를 더해요",
+    : "차종을 고르면 그 차에 맞는 부위를 더합니다",
 );
 const visibleExtras = computed(() => customExtras.value.filter((k) => !recHide.value.has(k) || picked.value.includes(k) || props.recorded.includes(k)));
 const orderList = computed<VideoStage[]>(() => next.value.filter((x) => x !== "damage"));
@@ -217,7 +217,7 @@ const onInput = (e: Event) => (e.target as HTMLInputElement).value;
     <div ref="boxRef" class="shoot-xpick__box" role="dialog" aria-modal="true" aria-labelledby="shoot-xpick-t" @click.stop>
       <header>
         <strong id="shoot-xpick-t">촬영 코스 고르기</strong>
-        <p>차 주위를 걷는 순서대로 찍어요. 실내는 시트 → 계기판 → 뒷좌석처럼 정해진 순서대로 컷마다 따로 찍어요.</p>
+        <p>차 주위를 걷는 순서대로 찍습니다. 실내는 시트 → 계기판 → 뒷좌석처럼 정해진 순서대로 컷마다 따로 찍습니다.</p>
         <div class="shoot-xpick__modes" role="radiogroup" aria-label="화면 종류">
           <button v-for="[m, label] in MODES" :key="m" type="button" role="radio" :aria-checked="draft.mode === m" :class="draft.mode === m ? 'is-on' : ''" @click="setMode(m)">
             {{ label }}
@@ -242,7 +242,7 @@ const onInput = (e: Event) => (e.target as HTMLInputElement).value;
                 <b
                   >{{ c.key === "custom" && !pro ? `${c.label} ${list.length}단계` : c.key === "mine" ? `${c.label} ${list.length}단계` : c.label
                   }}<em v-if="c.key !== 'custom' || !pro">원본 최대 {{ mmss(list.reduce((n, k) => n + dd(k).max, 0)) }}</em
-                  ><em v-if="lock" class="is-lock">찍은 부위가 빠져요</em></b
+                  ><em v-if="lock" class="is-lock">찍은 부위가 빠집니다</em></b
                 >
                 <span>{{ c.sub }}</span>
                 <!-- 2026-10-27 컨설팅 7건: 「외관 15~30초」와 「원본 최대 01:20」이 달라 보이지 않게 단계별 최대 시간을 같이 보여 준다(합 = 원본 최대) -->
@@ -313,7 +313,7 @@ const onInput = (e: Event) => (e.target as HTMLInputElement).value;
             <img :src="stageThumb('damage')" alt="" />
             <span class="shoot-xpick__txt">
               <b>흠집 표시 더하기<em>선택 · {{ dd("damage").min }}~{{ dd("damage").max }}초</em></b>
-              <span>흠집이 있으면 직접 보여 줘요. 화면을 눌러 위치를 표시하면 매물에 「판매자가 표시한 흠집 N곳」이 붙어요.</span>
+              <span>흠집이 있으면 직접 보여 줍니다. 화면을 눌러 위치를 표시하면 매물에 「판매자가 표시한 흠집 N곳」이 붙습니다.</span>
             </span>
           </button>
         </li>
@@ -331,7 +331,7 @@ const onInput = (e: Event) => (e.target as HTMLInputElement).value;
             <span class="shoot-xpick__check"><Mask v-if="draft.autoStop" :src="rd('checkmark-fill')" /></span>
             <span class="shoot-xpick__txt">
               <b>최대 시간에 자동으로 멈추기</b>
-              <span>끄면 직접 멈출 때까지 찍어요 · 한 부위 최대 {{ HARD_MAX / 60 }}분. 촬영팀이 길게 찍을 때 꺼 주세요.</span>
+              <span>끄면 직접 멈출 때까지 찍습니다 · 한 부위 최대 {{ HARD_MAX / 60 }}분. 촬영팀이 길게 찍을 때 꺼 주십시오.</span>
             </span>
           </button>
         </li>

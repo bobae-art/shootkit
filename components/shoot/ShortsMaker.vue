@@ -264,7 +264,7 @@ const plan = computed<ShortformPlan | null>(() => {
       company: i.company.trim(),
       phone: i.phone.trim(),
       label: i.name.trim() ? `${i.name.trim()} 딜러` : "보배드림",
-      note: i.phone.trim() ? "전화로 바로 상담하세요" : "",
+      note: i.phone.trim() ? "전화로 바로 상담하십시오" : "",
       photo: logo.value ?? undefined,
     },
     qr: null,
@@ -360,7 +360,7 @@ const make = async () => {
   } catch (e) {
     if ((e as Error).message !== "cancelled") {
       console.error("쇼츠 만들기 실패", e);
-      say((e as Error).message?.startsWith("이 브라우저") ? (e as Error).message : "쇼츠를 만들지 못했어요. 다시 눌러 주세요");
+      say((e as Error).message?.startsWith("이 브라우저") ? (e as Error).message : "쇼츠를 만들지 못했습니다. 다시 눌러 주십시오");
     }
   } finally {
     making.value = null;
@@ -381,8 +381,8 @@ const saveMade = async () => {
   const m = made.value;
   if (!m) return;
   const r = await saveToDevice(m.blob, mp4Name("shorts"));
-  if (r === "downloaded") say(`쇼츠 mp4를 저장했어요${savedWhere()}`);
-  else if (r === "shared") say("공유창에서 「동영상 저장」을 누르면 사진첩에 들어가요");
+  if (r === "downloaded") say(`쇼츠 mp4를 저장했습니다${savedWhere()}`);
+  else if (r === "shared") say("공유창에서 「동영상 저장」을 누르면 사진첩에 들어갑니다");
 };
 
 const total = computed(() => (plan.value ? planDuration(plan.value) : 0));
@@ -431,11 +431,11 @@ const saveFrames = async () => {
   try {
     const blobs = await exportFrames(p, hq.value && canHq.value ? 1.5 : 1);
     const r = await saveFilesToDevice(blobs, `bobae-photos-${Date.now().toString(36)}`);
-    if (r === "downloaded") say(`사진 ${blobs.length}장을 저장했어요 · 틱톡 「사진」 모드나 인스타 여러 장 게시물에 올려요`);
-    else if (r === "shared") say("공유창에서 틱톡·인스타그램 앱을 골라 사진 모드로 올려요");
+    if (r === "downloaded") say(`사진 ${blobs.length}장을 저장했습니다 · 틱톡 「사진」 모드나 인스타 여러 장 게시물에 올립니다`);
+    else if (r === "shared") say("공유창에서 틱톡·인스타그램 앱을 골라 사진 모드로 올립니다");
   } catch (e) {
     console.error("사진 묶음 실패", e);
-    say("사진 묶음을 만들지 못했어요. 다시 눌러 주세요");
+    say("사진 묶음을 만들지 못했습니다. 다시 눌러 주십시오");
   } finally {
     framing.value = false;
   }
@@ -463,19 +463,19 @@ const setLine = (c: PlannedCut, e: Event) => {
         <button type="button" role="radio" :aria-checked="source === 'photo'" :class="source === 'photo' ? 'is-on' : ''" @click="source = 'photo'">사진으로 · {{ input.photos?.length }}장</button>
       </div>
       <div v-if="!ready" class="shoot-shorts__scan" role="status">
-        <strong>{{ isPhoto ? "사진을 불러오는 중이에요" : "좋은 장면을 고르는 중이에요" }}</strong>
-        <span v-if="!isPhoto">흔들림이 적고 밝은 구간을 찾고 있어요 · {{ Math.round(scan * 100) }}%</span>
+        <strong>{{ isPhoto ? "사진을 불러오는 중입니다" : "좋은 장면을 고르는 중입니다" }}</strong>
+        <span v-if="!isPhoto">흔들림이 적고 밝은 구간을 찾고 있습니다 · {{ Math.round(scan * 100) }}%</span>
         <i v-if="!isPhoto" :style="{ width: `${Math.round(scan * 100)}%` }" />
       </div>
       <div v-else-if="!cuts.length" class="shoot-shorts__scan">
-        <strong>{{ isPhoto ? "쇼츠로 만들 사진이 없어요" : "쇼츠로 만들 영상이 없어요" }}</strong>
-        <span>{{ isPhoto ? "사진을 1장 이상 올려 주세요." : "부위별로 1초 넘게 찍은 영상이 있어야 해요." }}</span>
+        <strong>{{ isPhoto ? "쇼츠로 만들 사진이 없습니다" : "쇼츠로 만들 영상이 없습니다" }}</strong>
+        <span>{{ isPhoto ? "사진을 1장 이상 올려 주십시오." : "부위별로 1초 넘게 찍은 영상이 있어야 합니다." }}</span>
       </div>
       <div v-else-if="made && madeInfo" class="shoot-shorts__done">
         <video :src="`${made.url}#t=0.1`" controls playsinline preload="metadata" class="shoot-shorts__video" />
         <button type="button" class="shoot-shorts__primary" @click="saveMade">내 폰에 저장 · {{ mmss(made.seconds) }}{{ made.hq ? " · 1080" : "" }}</button>
         <SnsPublish :made="madeInfo" storage-key="bbm-shoot-sns-v1" :initial-handles="{}" :caption="caption" compact @toast="say" />
-        <p v-if="codec && codec !== 'avc'" class="shoot-shorts__warn">{{ codec.toUpperCase() }} 방식으로 만든 영상이에요. SNS에 안 올라가면 크롬 최신판이나 사파리에서 다시 만들어 주세요.</p>
+        <p v-if="codec && codec !== 'avc'" class="shoot-shorts__warn">{{ codec.toUpperCase() }} 방식으로 만든 영상입니다. SNS에 안 올라가면 크롬 최신판이나 사파리에서 다시 만들어 주십시오.</p>
         <button type="button" class="shoot-shorts__ghost" @click="made = null">다시 고치기</button>
       </div>
       <template v-else>
@@ -490,8 +490,8 @@ const setLine = (c: PlannedCut, e: Event) => {
             <button v-if="!isPhoto" type="button" role="radio" :aria-checked="len === 0" :class="len === 0 ? 'is-on' : ''" @click="length = 0">원본 {{ origLen }}초</button>
             <button v-for="s in CFG.lengths" :key="s" type="button" role="radio" :aria-checked="len === s" :class="len === s ? 'is-on' : ''" :disabled="!fits(s)" @click="length = s">{{ s }}초</button>
           </div>
-          <p v-if="isPhoto" class="shoot-shorts__note is-len">사진 {{ cuts.length }}장을 컷당 {{ cuts[0]?.duration ?? 0 }}초씩 보여요 · 사진이 적으면 고른 길이보다 짧게 만들어요(같은 사진 되풀이 없음)</p>
-          <p v-else-if="CFG.lengths.some((s) => !fits(s))" class="shoot-shorts__note is-len">찍은 영상 {{ Math.max(0, origLen - END_CARD) }}초 + 끝 명함 {{ END_CARD }}초로 최대 {{ origLen }}초까지 만들 수 있어요. 다른 부위도 찍으면 길어져요.</p>
+          <p v-if="isPhoto" class="shoot-shorts__note is-len">사진 {{ cuts.length }}장을 컷당 {{ cuts[0]?.duration ?? 0 }}초씩 보입니다 · 사진이 적으면 고른 길이보다 짧게 만듭니다(같은 사진 되풀이 없음)</p>
+          <p v-else-if="CFG.lengths.some((s) => !fits(s))" class="shoot-shorts__note is-len">찍은 영상 {{ Math.max(0, origLen - END_CARD) }}초 + 끝 명함 {{ END_CARD }}초로 최대 {{ origLen }}초까지 만들 수 있습니다. 다른 부위도 찍으면 길어집니다.</p>
           <h3 id="shoot-shorts-tpl">틀</h3>
           <div class="shoot-shorts__chips" role="radiogroup" aria-labelledby="shoot-shorts-tpl">
             <button v-for="[k, l] in TEMPLATES" :key="k" type="button" role="radio" :aria-checked="template === k" :class="template === k ? 'is-on' : ''" @click="template = k">{{ l }}</button>
@@ -499,12 +499,12 @@ const setLine = (c: PlannedCut, e: Event) => {
           <label v-if="hasSound" class="shoot-shorts__check">
             <input type="checkbox" :checked="keepSound" @change="keepSound = ($event.target as HTMLInputElement).checked" />시동 소리는 원래 소리 그대로 넣기</label>
           <!-- 2026-10-29 후속 ④: 기본 720×1280, 고화질 1080×1920은 선택(인스타 릴스 권장 1080 · 만드는 시간 약 2배) -->
-          <label :class="`shoot-shorts__check ${canHq ? '' : 'is-off'}`" :title="canHq ? undefined : '이 폰에서는 1080 영상을 만들 수 없어요'">
-            <input type="checkbox" :checked="hq && canHq" :disabled="!canHq" @change="hq = ($event.target as HTMLInputElement).checked" />고화질 1080으로 만들기 <small>{{ canHq ? "만드는 시간이 약 2배 걸려요" : "이 폰에서는 720만 돼요" }}</small></label>
+          <label :class="`shoot-shorts__check ${canHq ? '' : 'is-off'}`" :title="canHq ? undefined : '이 폰에서는 1080 영상을 만들 수 없습니다'">
+            <input type="checkbox" :checked="hq && canHq" :disabled="!canHq" @change="hq = ($event.target as HTMLInputElement).checked" />고화질 1080으로 만들기 <small>{{ canHq ? "만드는 시간이 약 2배 걸립니다" : "이 폰에서는 720만 됩니다" }}</small></label>
           <!-- 2026-10-25 컨설팅 6건: 결과를 먼저 보고, 자막·정보는 필요할 때 펼쳐 고친다 -->
           <details class="shoot-shorts__more">
             <summary>자막 · 정보 고치기 <small>선택</small></summary>
-            <h3>차량 · 판매자 <small>선택 · 지난번에 적은 값을 기억해요</small></h3>
+            <h3>차량 · 판매자 <small>선택 · 지난번에 적은 값을 기억합니다</small></h3>
             <div class="shoot-shorts__form">
               <input :value="info.title" :maxlength="30" placeholder="차량 이름 (선택 · 예: 벤츠 S580 4MATIC)" aria-label="차량 이름" @input="setInfo('title', $event)" />
               <input :value="info.price" :maxlength="16" placeholder="가격 (예: 1억 2,500만원 · 비우면 안 보임)" aria-label="가격" @input="setInfo('price', $event)" @blur="info = { ...info, price: formatPrice(info.price) }" />
@@ -512,26 +512,26 @@ const setLine = (c: PlannedCut, e: Event) => {
                 <input :value="info.name" :maxlength="10" placeholder="딜러 이름 (선택)" aria-label="딜러 이름" @input="setInfo('name', $event)" />
                 <input :value="info.company" :maxlength="16" placeholder="상사 (선택)" aria-label="상사" @input="setInfo('company', $event)" />
               </div>
-              <input :value="info.phone" :maxlength="16" inputmode="tel" placeholder="050 안심번호 (선택 · 끝 장면에 보여요)" aria-label="연락처" @input="setInfo('phone', $event)" />
+              <input :value="info.phone" :maxlength="16" inputmode="tel" placeholder="050 안심번호 (선택 · 끝 장면에 보입니다)" aria-label="연락처" @input="setInfo('phone', $event)" />
             </div>
             <h3>첫 화면 문구</h3>
-            <input class="shoot-shorts__input" :value="hook" :maxlength="24" placeholder="비워 두면 첫 화면 문구 없이 만들어요" aria-label="첫 화면 문구" @input="hook = ($event.target as HTMLInputElement).value" />
-            <h3>컷별 자막 <small>자동으로 고른 장면 · {{ hlList.length ? `표시한 장면 ${hlList.length}곳 포함` : "두 번 눌러 표시한 장면이 있으면 먼저 써요" }}</small></h3>
+            <input class="shoot-shorts__input" :value="hook" :maxlength="24" placeholder="비워 두면 첫 화면 문구 없이 만듭니다" aria-label="첫 화면 문구" @input="hook = ($event.target as HTMLInputElement).value" />
+            <h3>컷별 자막 <small>자동으로 고른 장면 · {{ hlList.length ? `표시한 장면 ${hlList.length}곳 포함` : "두 번 눌러 표시한 장면이 있으면 먼저 씁니다" }}</small></h3>
             <ol class="shoot-shorts__cuts">
               <li v-for="c in cuts" :key="cutKey(c)">
                 <span class="shoot-shorts__cutmeta"><b v-if="c.highlight" class="is-hl">★</b>{{ c.clip.label }} · {{ c.offset.toFixed(1) }}~{{ (c.offset + c.duration).toFixed(1) }}초<button v-if="c.highlight" type="button" class="shoot-shorts__unhl" :aria-label="`${c.clip.label} 표시한 장면 빼기`" @click="dropHighlight(c)">★ 빼기</button></span>
                 <input :value="lines[cutKey(c)] ?? noteLine(c)" :maxlength="20" :aria-label="`${c.clip.label} 자막`" @input="setLine(c, $event)" />
               </li>
             </ol>
-            <p class="shoot-shorts__note">자막은 직접 적은 내용만 들어가요. 사고·정비 이력은 확인한 것만 적어 주세요. 「무사고」 · 「신차급」 같은 판단 표현과 휴대폰 번호는 쓸 수 없어요.</p>
+            <p class="shoot-shorts__note">자막은 직접 적은 내용만 들어갑니다. 사고·정비 이력은 확인한 것만 적어 주십시오. 「무사고」 · 「신차급」 같은 판단 표현과 휴대폰 번호는 쓸 수 없습니다.</p>
           </details>
         </section>
       </template>
     </div>
     <footer v-if="ready && cuts.length && !made" class="shoot-shorts__foot">
-      <p v-if="issues.length" class="shoot-shorts__warn is-guard" role="alert">{{ guardText(issues[0]) }}{{ issues.length > 1 ? ` 외 ${issues.length - 1}곳` : "" }} · 「자막 · 정보 고치기」에서 고쳐 주세요</p>
-      <p v-if="codec && codec !== 'avc'" class="shoot-shorts__warn is-short" title="이 브라우저는 H.264로 만들지 못해요">{{ codec.toUpperCase() }} 방식으로 만들어져요 · 인스타그램·아이폰용은 사파리나 최신 크롬에서 만들어 주세요</p>
-      <button type="button" class="shoot-shorts__primary" :disabled="!plan || can === false || making != null || issues.length > 0" @click="make()">{{ can === false ? "이 브라우저에서는 mp4를 만들 수 없어요" : `쇼츠 mp4 만들기 · ${mmss(total)}` }}</button>
+      <p v-if="issues.length" class="shoot-shorts__warn is-guard" role="alert">{{ guardText(issues[0]) }}{{ issues.length > 1 ? ` 외 ${issues.length - 1}곳` : "" }} · 「자막 · 정보 고치기」에서 고쳐 주십시오</p>
+      <p v-if="codec && codec !== 'avc'" class="shoot-shorts__warn is-short" title="이 브라우저는 H.264로 만들지 못합니다">{{ codec.toUpperCase() }} 방식으로 만들어집니다 · 인스타그램·아이폰용은 사파리나 최신 크롬에서 만들어 주십시오</p>
+      <button type="button" class="shoot-shorts__primary" :disabled="!plan || can === false || making != null || issues.length > 0" @click="make()">{{ can === false ? "이 브라우저에서는 mp4를 만들 수 없습니다" : `쇼츠 mp4 만들기 · ${mmss(total)}` }}</button>
       <!-- 틱톡 사진 묶음(2026-10-29 후속 ③): 영상이 아니라 장면 사진 N장을 그대로 틱톡 사진 모드·인스타 여러 장 게시물에 -->
       <button v-if="isPhoto" type="button" class="shoot-shorts__ghost is-frames" :disabled="!plan || framing" @click="saveFrames">{{ framing ? "사진을 만드는 중…" : `틱톡 사진 묶음으로 저장 · ${cuts.length + 1}장` }}</button>
     </footer>

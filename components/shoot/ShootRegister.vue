@@ -58,7 +58,7 @@ const carNoErr = computed(() => carNoError(carNo.value));
 const carOk = computed(() => !PLUS || FROM_REG || !carNoErr.value);
 const askCarNo = () => {
   carTried.value = true;
-  notify(carNoErr.value || "차량번호를 먼저 적어 주세요");
+  notify(carNoErr.value || "차량번호를 먼저 적어 주십시오");
   window.setTimeout(() => {
     carNoRef.value?.scrollIntoView({ behavior: "smooth", block: "center" });
     carNoRef.value?.focus();
@@ -91,15 +91,15 @@ const onDocChange = async (e: Event) => {
   const f = el.files?.[0];
   el.value = "";
   if (!f) return;
-  if (f.size > DOC_MAX) return notify("10MB 이하 파일만 올릴 수 있어요");
+  if (f.size > DOC_MAX) return notify("10MB 이하 파일만 올릴 수 있습니다");
   const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
   try {
     const src = isPdf ? await readAsDataUrl(f) : await normalizeFile(f);
     const doc: DocFile = { name: f.name, src, isPdf, thumb: isPdf ? "" : src };
     docs.value = { ...docs.value, inspection: doc };
-    notify("성능·상태점검기록부를 올렸어요 · 매물 상세의 「성능점검」에 보여요");
+    notify("성능·상태점검기록부를 올렸습니다 · 매물 상세의 「성능점검」에 보입니다");
   } catch {
-    notify("파일을 열 수 없어요 · 사진(JPG·PNG) 또는 PDF를 올려 주세요");
+    notify("파일을 열 수 없습니다 · 사진(JPG·PNG) 또는 PDF를 올려 주십시오");
   }
 };
 const removeDoc = () => (docs.value = { ...docs.value, inspection: null });
@@ -227,7 +227,7 @@ const leave = () => {
   forgetSaved();
   setScreen({ name: "main" });
   window.scrollTo(0, 0);
-  later(() => notify("새 매물 등록을 처음부터 시작해요"), 0);
+  later(() => notify("새 매물 등록을 처음부터 시작합니다"), 0);
 };
 
 // 2026-10-29 컨설팅(여러 검수 공통 1순위): 휴대폰 뒤로가기(안드로이드 뒤로 · 아이폰 밀어서 뒤로)로 나가면 찍은 사진이 사라졌다.
@@ -257,7 +257,7 @@ onMounted(() => {
     // 보관 기한(30일)이 지난 것을 먼저 정리한 뒤 목록을 세고 자동 보관을 읽는다
     autoOff = true;
     void purgeOld()
-      .then((n) => n && console.info(`[임시저장] ${KEEP_DAYS}일 지난 보관본 ${n}건을 정리했어요`))
+      .then((n) => n && console.info(`[임시저장] ${KEEP_DAYS}일 지난 보관본 ${n}건을 정리했습니다`))
       .catch(() => undefined)
       .then(() => {
         void refreshDrafts();
@@ -267,13 +267,13 @@ onMounted(() => {
         // 2026-10-31 50배 크로스체크: 소재지 · 서류만 있어도 되살린다(전에는 무시하고 덮어써 사라졌다)
         if (rec && (rec.photos.length || rec.video || rec.region || rec.car?.carNo || rec.docs?.inspection)) {
           applyDraft(fromRecord(rec));
-          later(() => notify("중단됐던 작업을 불러왔어요"), 0);
+          later(() => notify("중단됐던 작업을 불러왔습니다"), 0);
         }
       })
       // 2026-12-15 QA: 영상 촬영 도중 닫혔으면 찍던 칸이 남아 있다고 알려 준다
       .then(() => getTake())
       .then((t) => {
-        if (t) later(() => notify(`찍던 영상 ${t.durations.filter(Boolean).length}개가 남아 있어요 · 「영상 추가」를 누르면 이어서 찍어요`), 2200);
+        if (t) later(() => notify(`찍던 영상 ${t.durations.filter(Boolean).length}개가 남아 있습니다 · 「영상 추가」를 누르면 이어서 찍습니다`), 2200);
       })
       .catch(() => undefined)
       .finally(() => (autoOff = false));
@@ -371,7 +371,7 @@ const addPhotos = (added: Photo[]) => {
     ).then((done) => {
       const m = new Map(done);
       photos.value = photos.value.map((x) => (m.has(x.id) ? { ...x, ...m.get(x.id)! } : x));
-      notify(`번호판 가림을 ${plated.length}장에 붙였어요 · 사진을 눌러 위치를 맞춰 주세요`);
+      notify(`번호판 가림을 ${plated.length}장에 붙였습니다 · 사진을 눌러 위치를 맞춰 주십시오`);
     });
   }
   // 촬영 후 품질 검사(2026-10-31): 촬영 화면에서 다 못 잰 사진(완료를 빨리 누른 경우)을 여기서 잰다. 원본(raw) 기준.
@@ -382,11 +382,11 @@ const addPhotos = (added: Photo[]) => {
       if (res.length) photos.value = photos.value.map((x) => (m.has(x.id) ? { ...x, qc: m.get(x.id)! } : x));
       const bad = added.filter((x) => (m.get(x.id) ?? x.qc)?.length).length;
       // 업로드 안내 알림이 끝난 뒤 한 번만
-      if (bad) later(() => notify(`다시 찍어 보면 좋은 사진 ${bad}장에 표시했어요`), 3400);
+      if (bad) later(() => notify(`다시 찍어 보면 좋은 사진 ${bad}장에 표시했습니다`), 3400);
     });
   }
   // 58: 「사진 인식 중」(처리 안내 토스트) → 「인식 완료」
-  if (!fresh.length) notify("사진을 처리하고 있어요. 앱을 나가지 마세요");
+  if (!fresh.length) notify("사진을 처리하고 있습니다. 앱을 나가지 마십시오");
   later(() => (photos.value = photos.value.map((x) => (ids.has(x.id) ? { ...x, uploading: false } : x))), 3200);
 };
 
@@ -438,7 +438,7 @@ const undoDrop = () => {
   const next = [...photos.value];
   next.splice(Math.min(u.index, next.length), 0, u.photo);
   photos.value = next;
-  notify("사진을 되돌렸어요");
+  notify("사진을 되돌렸습니다");
 };
 onBeforeUnmount(() => window.clearTimeout(undoTimer));
 // 등록 화면 사진: 길게 눌러 다른 사진 위에 놓으면 칸을 맞바꾼다(키트)
@@ -446,7 +446,7 @@ const tilesRef = ref<HTMLElement | null>(null);
 useDragSwap(tilesRef, (a, b) => {
   if (!PLUS) return;
   photos.value = sortBySlot(swapPhotos(photos.value, a, b));
-  notify("두 사진의 칸을 바꿨어요");
+  notify("두 사진의 칸을 바꿨습니다");
 });
 
 // 2026-10-31 상용화 컨설팅(P1): 딜러 / 촬영팀을 첫 화면에서 고른다(전에는 영상 코스 창 안에만 있었다).
@@ -483,7 +483,7 @@ const status = computed(() => (!photos.value.length ? "empty" : anyUploading.val
 const sectionTitle = computed(() =>
   PLUS
     ? status.value === "uploading"
-      ? "사진을 올리고 있어요"
+      ? "사진을 올리고 있습니다"
       : "사진 · 영상"
     : status.value === "uploading"
       ? "차량 사진 인식 중…"
@@ -510,7 +510,7 @@ const progressRows = computed(() => {
   const vidN = Math.max(1, VIDEO_GROUPS.length);
   const req = Math.min(requiredDone.value, reqN);
   return [
-    { label: "차량번호", got: carNoValid(carNo.value) ? 20 : 0, max: 20, note: carNoValid(carNo.value) ? normCarNo(carNo.value) : "아직 안 적었어요" },
+    { label: "차량번호", got: carNoValid(carNo.value) ? 20 : 0, max: 20, note: carNoValid(carNo.value) ? normCarNo(carNo.value) : "아직 안 적었습니다" },
     { label: "우선 4장", got: Math.round((60 * req) / reqN), max: 60, note: `${req}/${REQUIRED_IDS.length}장 · ${REQUIRED_IDS.map((id) => itemLabel(id)).join(" · ")}` },
     { label: "추가 사진", got: Math.round((10 * Math.min(recommendedDone.value, recN)) / recN), max: 10, note: `${recommendedDone.value}/${RECOMMENDED_IDS.length}각도` },
     { label: "영상", got: Math.round((10 * Math.min(videoDone.value, vidN)) / vidN), max: 10, note: `${videoDone.value}/${VIDEO_GROUPS.length}묶음(${VIDEO_GROUPS.map((g) => g.label).join(" · ")}) · 선택` },
@@ -615,21 +615,21 @@ const applyDraft = (d: Draft) => {
 const saveDraft = async (): Promise<boolean> => {
   if (!PLUS) {
     drafts.value += 1;
-    notify("임시저장했어요");
+    notify("임시저장했습니다");
     return true;
   }
   const d = current();
   if (isEmptyDraft(d)) {
-    notify("아직 저장할 내용이 없어요");
+    notify("아직 저장할 내용이 없습니다");
     return false;
   }
   if (photos.value.some((p) => p.uploading) || video.value?.uploading) {
-    notify("사진·영상을 올리는 중이에요. 잠시 뒤 다시 눌러 주세요");
+    notify("사진·영상을 올리는 중입니다. 잠시 뒤 다시 눌러 주십시오");
     return false;
   }
   // 바뀐 게 없으면 다시 저장하지 않는다(같은 글이 두 번 쌓이지 않게)
   if (isSaved()) {
-    notify("이미 임시저장했어요 · 바뀐 내용이 없어요");
+    notify("이미 임시저장했습니다 · 바뀐 내용이 없습니다");
     return true;
   }
   try {
@@ -645,20 +645,20 @@ const saveDraft = async (): Promise<boolean> => {
     // 5건이 넘으면 가장 오래된 글이 지워진다 → 조용히 지우지 않고 알린다(2026-10-31 컨설팅 전체 대조)
     notify(
       gone.length
-        ? `임시저장했어요 · 5건이 넘어 가장 오래된 글(${draftWhen(gone[0].savedAt)})은 지웠어요`
+        ? `임시저장했습니다 · 5건이 넘어 가장 오래된 글(${draftWhen(gone[0].savedAt)})은 지웠습니다`
         : again
-          ? "임시저장한 글을 지금 내용으로 바꿨어요"
-          : "임시저장했어요 · 「저장한 글」에서 다시 열 수 있어요",
+          ? "임시저장한 글을 지금 내용으로 바꿨습니다"
+          : "임시저장했습니다 · 「저장한 글」에서 다시 열 수 있습니다",
     );
     return true;
   } catch (e) {
     console.warn("[임시저장]", e);
-    notify(isQuota(e) ? "폰 저장 공간이 부족해 임시저장하지 못했어요" : "이 브라우저에서는 임시저장할 수 없어요");
+    notify(isQuota(e) ? "폰 저장 공간이 부족해 임시저장하지 못했습니다" : "이 브라우저에서는 임시저장할 수 없습니다");
     return false;
   }
 };
 const openDrafts = async () => {
-  if (!PLUS) return notify("임시저장함은 시안에서 열지 않아요");
+  if (!PLUS) return notify("임시저장함은 시안에서 열지 않습니다");
   await refreshDrafts();
   draftsOpen.value = true;
 };
@@ -666,10 +666,10 @@ const openDraft = async (id: string) => {
   draftBusy.value = true;
   try {
     const rec = await getDraft(id);
-    if (!rec) return void notify("저장한 글을 찾지 못했어요");
+    if (!rec) return void notify("저장한 글을 찾지 못했습니다");
     // 지금 하던 작업은 버리지 않고 저장한 글에 담아 둔다
     // 2026-10-31 50배 크로스체크: 올리는 중에 열면 하던 작업을 담지 못하고 덮어썼다 → 다 올라간 뒤에 열게 한다
-    if (photos.value.some((p) => p.uploading) || video.value?.uploading) return void notify("사진·영상을 올리는 중이에요. 잠시 뒤 다시 열어 주세요");
+    if (photos.value.some((p) => p.uploading) || video.value?.uploading) return void notify("사진·영상을 올리는 중입니다. 잠시 뒤 다시 열어 주십시오");
     const cur = current();
     // 이미 임시저장한 그대로면 저장한 글에 있으므로 또 담지 않는다
     const keep = !isEmptyDraft(cur) && !isSaved();
@@ -681,10 +681,10 @@ const openDraft = async (id: string) => {
     // 연 글은 목록에서 빠져 「아직 저장 안 한 작업」이 된다
     forgetSaved();
     draftsOpen.value = false;
-    notify(keep ? "하던 작업은 저장한 글에 담고, 고른 글을 열었어요" : "저장한 글을 열었어요");
+    notify(keep ? "하던 작업은 저장한 글에 담고, 고른 글을 열었습니다" : "저장한 글을 열었습니다");
   } catch (e) {
     console.warn("[저장한 글 열기]", e);
-    notify("저장한 글을 열지 못했어요");
+    notify("저장한 글을 열지 못했습니다");
   } finally {
     draftBusy.value = false;
     void refreshDrafts();
@@ -695,7 +695,7 @@ const removeDraft = async (id: string) => {
   try {
     await deleteDraft(id);
     if (id === savedId) forgetSaved();
-    notify("저장한 글을 지웠어요");
+    notify("저장한 글을 지웠습니다");
   } finally {
     draftBusy.value = false;
     await refreshDrafts();
@@ -705,7 +705,7 @@ const sendToRegister = async () => {
   try {
     await putDraft(await toRecord("handoff", current()));
   } catch (e) {
-    return notify(isQuota(e) ? "폰 저장 공간이 부족해 보내지 못했어요" : "보내지 못했어요. 다시 눌러 주세요");
+    return notify(isQuota(e) ? "폰 저장 공간이 부족해 보내지 못했습니다" : "보내지 못했습니다. 다시 눌러 주십시오");
   }
   await dropAuto();
   leaving = true;
@@ -726,12 +726,12 @@ const publish = () => {
     if (!carOk.value) return askCarNo();
     if (!mediaOk.value && isCrew.value) {
       mediaRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
-      notify(photos.value.length ? "사진을 올리고 있어요. 잠시 뒤 다시 눌러 주세요" : "사진이나 영상을 먼저 찍어 주세요");
+      notify(photos.value.length ? "사진을 올리고 있습니다. 잠시 뒤 다시 눌러 주십시오" : "사진이나 영상을 먼저 찍어 주십시오");
       return;
     }
     if (!photosOk.value) {
       mediaRef.value?.scrollIntoView({ behavior: "smooth", block: "start" });
-      notify(ENFORCE ? `필수 사진 ${needPhotos.value}장을 더 찍어 주세요` : waitUpload.value ? "사진을 올리고 있어요. 잠시 뒤 다시 눌러 주세요" : `사진을 ${needCount.value}장 이상 올려 주세요`);
+      notify(ENFORCE ? `필수 사진 ${needPhotos.value}장을 더 찍어 주십시오` : waitUpload.value ? "사진을 올리고 있습니다. 잠시 뒤 다시 눌러 주십시오" : `사진을 ${needCount.value}장 이상 올려 주십시오`);
     }
     return;
   }
@@ -745,7 +745,7 @@ const publish = () => {
     doneAsk.value = true;
     return;
   }
-  notify("시안 화면이라 실제로 등록하지 않아요");
+  notify("시안 화면이라 실제로 등록하지 않습니다");
 };
 
 // 숏폼 만드는 방법 고르기(2026-12-14): AI 자동 편집이면 영상 설명 JSON(manifest)을 같이 올린다
@@ -850,7 +850,7 @@ const startUpload = async () => {
     upPhase.value = "done";
     await dropAuto();
   } catch (e) {
-    upError.value = e instanceof UploadError ? (e.code === "partial" && upState.failed.length ? `${e.message} (${upState.failed.slice(0, 3).join(" · ")}${upState.failed.length > 3 ? " 등" : ""})` : e.message) : "알 수 없는 문제로 멈췄어요.";
+    upError.value = e instanceof UploadError ? (e.code === "partial" && upState.failed.length ? `${e.message} (${upState.failed.slice(0, 3).join(" · ")}${upState.failed.length > 3 ? " 등" : ""})` : e.message) : "알 수 없는 문제로 멈췄습니다.";
     upPhase.value = "fail";
   }
 };
@@ -959,7 +959,7 @@ const leaveSave = async () => {
   askLeave.value = false;
   if (!PLUS) {
     drafts.value += 1;
-    notify("임시저장했어요");
+    notify("임시저장했습니다");
     return void later(leave, 600);
   }
   if (!(await saveDraft())) return;
@@ -986,7 +986,7 @@ const leaveSave = async () => {
         </header>
 
         <div class="shoot-main__body">
-          <div v-if="PLUS" class="shoot-rolepick" role="radiogroup" aria-label="누가 찍나요">
+          <div v-if="PLUS" class="shoot-rolepick" role="radiogroup" aria-label="누가 찍습니까">
             <button v-for="[r, label] in ([['dealer', '딜러'], ['crew', '촬영팀']] as const)" :key="r" type="button" role="radio" :aria-checked="role === r" :class="role === r ? 'is-on' : ''" @click="pickRole(r)">{{ label }}</button>
           </div>
           <!-- 2026-12-14 정책: 차량번호가 첫 필수값(적어야 촬영으로 넘어간다). 차량명 · 소재지는 선택 -->
@@ -1006,14 +1006,14 @@ const leaveSave = async () => {
               @blur="carNo && (carTried = true)"
             />
             <small v-if="carTried && carNoErr" id="shoot-carno-err" class="shoot-car__err">{{ carNoErr }}</small>
-            <small v-else-if="!carNoErr" class="shoot-car__ok">이제 사진·영상을 찍을 수 있어요</small>
+            <small v-else-if="!carNoErr" class="shoot-car__ok">이제 사진·영상을 찍을 수 있습니다</small>
             <label for="shoot-carname" class="shoot-car__sub">차량명 <em>(선택)</em></label>
             <input id="shoot-carname" v-model="carName" class="shoot-car__input" maxlength="60" placeholder="예: 그랜저 IG 3.0 익스클루시브" autocomplete="off" />
           </section>
           <section v-if="!FROM_REG" class="shoot-field">
             <h3>차량 소재지 <em>{{ PLUS ? "(선택)" : "(필수)" }}</em></h3>
             <button v-if="PLUS" type="button" :class="`shoot-region-btn ${region ? 'is-on' : ''}`" aria-haspopup="dialog" @click="regionOpen = true">
-              {{ region ? `${region.sido}${region.gu ? ` ${region.gu}` : ""}` : "시·도와 시·군·구를 골라 주세요" }}
+              {{ region ? `${region.sido}${region.gu ? ` ${region.gu}` : ""}` : "시·도와 시·군·구를 골라 주십시오" }}
               <Mask :src="rd('back-outline-24')" cls="is-fwd" />
             </button>
             <p v-else class="shoot-field__value">서울</p>
@@ -1042,8 +1042,8 @@ const leaveSave = async () => {
             </div>
 
             <div v-if="status === 'uploading'" class="shoot-tipcard is-short">
-              <p v-if="requiredOk || !ENFORCE">사진을 처리하고 있어요</p>
-              <p v-else>필수 사진까지 <em>{{ REQUIRED_IDS.length - requiredDone }}</em>장 부족해요. 더 올려 주세요</p>
+              <p v-if="requiredOk || !ENFORCE">사진을 처리하고 있습니다</p>
+              <p v-else>필수 사진까지 <em>{{ REQUIRED_IDS.length - requiredDone }}</em>장 부족합니다. 더 올려 주십시오</p>
               <button type="button" class="shoot-tipcard__btn" @click="setScreen({ name: 'capture', mode: 'cam' })"><Mask :src="rd('camera-outline-24')" />사진 추가</button>
             </div>
             <div v-else-if="showTipCard" class="shoot-tipcard">
@@ -1053,9 +1053,9 @@ const leaveSave = async () => {
                 <Mask :src="rd('caret-down-fill')" :cls="`is-chev ${tipOpen ? 'is-up' : ''}`" />
               </button>
               <!-- 2026-10-27: 강제하지 않는 키트는 「부족해요」 대신 권하는 말투 -->
-              <p v-if="PLUS && !ENFORCE"><em>{{ missing.length }}</em>개 각도를 더 찍으면 매물이 더 잘 보여요. 펼쳐서 어떤 각도인지 확인해 보세요.</p>
-              <p v-else>매물이 더 잘 보이도록 모든 각도의 차량 사진을 올려 주세요. 아직 <em>{{ missing.length }}</em>개 각도가 부족해요. 펼쳐서 확인하고 더 올려 주세요.</p>
-              <p v-if="tipOpen" class="shoot-tipcard__list">{{ PLUS && !ENFORCE ? "더 찍으면 좋은 각도" : "더 올려 주세요" }}: {{ missing.map((m) => m.label).join(" | ") }}</p>
+              <p v-if="PLUS && !ENFORCE"><em>{{ missing.length }}</em>개 각도를 더 찍으면 매물이 더 잘 보입니다. 펼쳐서 어떤 각도인지 확인해 보십시오.</p>
+              <p v-else>매물이 더 잘 보이도록 모든 각도의 차량 사진을 올려 주십시오. 아직 <em>{{ missing.length }}</em>개 각도가 부족합니다. 펼쳐서 확인하고 더 올려 주십시오.</p>
+              <p v-if="tipOpen" class="shoot-tipcard__list">{{ PLUS && !ENFORCE ? "더 찍으면 좋은 각도" : "더 올려 주십시오" }}: {{ missing.map((m) => m.label).join(" | ") }}</p>
             </div>
 
             <div v-if="!hasMedia" class="shoot-addcards">
@@ -1120,7 +1120,7 @@ const leaveSave = async () => {
           <!-- 서류(2026-10-29 후속 ④ 결정): 성능·상태점검기록부는 법정 서류라 사진 줄에 섞지 않고 선택 칸으로 둔다. 쇼츠·부위 나누기 대상이 아니다 -->
           <section v-if="PLUS && (role === 'crew' || docs.inspection)" class="shoot-field shoot-docs">
             <h3>서류 <em>(선택)</em></h3>
-            <p class="shoot-docs__desc">성능·상태점검기록부를 올리면 매물 상세의 「성능점검」에 보여요. 사진 줄에는 들어가지 않아요.</p>
+            <p class="shoot-docs__desc">성능·상태점검기록부를 올리면 매물 상세의 「성능점검」에 보입니다. 사진 줄에는 들어가지 않습니다.</p>
             <div v-if="docs.inspection" class="shoot-docs__row">
               <img v-if="docs.inspection.thumb" :src="docs.inspection.thumb" alt="" class="shoot-docs__thumb" />
               <span v-else class="shoot-docs__thumb is-pdf" aria-hidden="true">PDF</span>
@@ -1134,7 +1134,7 @@ const leaveSave = async () => {
           </section>
           <!-- 2026-10-27 컨설팅 7건: 아직 할 수 없는 「차량 인증 준비 중」은 키트 첫 화면에서 뺀다(기능이 생기면 다시 넣음) -->
           <section v-if="!PLUS" class="shoot-field">
-            <h3>차량 인증 <em>(하나만 인증하면 돼요)</em></h3>
+            <h3>차량 인증 <em>(하나만 인증하면 됩니다)</em></h3>
             <div class="shoot-radios" role="radiogroup" aria-label="차량 인증 서류">
               <label v-for="[k, label] in VERIFY_OPTS" :key="k" :class="verify === k ? 'is-on' : ''">
                 <input type="radio" name="shoot-verify" :checked="verify === k" @change="verify = k" />
@@ -1142,7 +1142,7 @@ const leaveSave = async () => {
                 {{ label }}
               </label>
             </div>
-            <button type="button" class="shoot-docbox" @click="notify('서류 촬영은 이번 시안 범위가 아니에요')"><Mask :src="rd('camera-outline-24')" cls="is-big" />{{ verifyLabel }} 사진</button>
+            <button type="button" class="shoot-docbox" @click="notify('서류 촬영은 이번 시안 범위가 아닙니다')"><Mask :src="rd('camera-outline-24')" cls="is-big" />{{ verifyLabel }} 사진</button>
           </section>
         </div>
 
@@ -1151,10 +1151,10 @@ const leaveSave = async () => {
           <button type="button" class="shoot-savedraft" @click="saveDraft"><Mask :src="PLUS ? icon('chotot', 'chotot-common-bookmark.svg') : rd('image-post-outline')" />임시저장</button>
           <button type="button" :class="`shoot-publish ${canPublish ? '' : 'is-disabled'}`" :aria-disabled="!canPublish" @click="publish">
             <template v-if="canPublish">{{ FROM_REG ? "등록 화면으로 보내기" : isCrew ? "AI로 보내기" : "등록하기" }}</template>
-            <span v-else-if="!carOk" class="shoot-publish__need">{{ carNo.trim() ? "차량번호 형식을 확인해 주세요" : "차량번호를 먼저 적어 주세요" }}</span>
-            <span v-else-if="isCrew && !mediaOk" class="shoot-publish__need">{{ photos.length ? "사진을 올리고 있어요" : "사진이나 영상을 찍어 주세요" }}</span>
-            <span v-else-if="!photosOk" class="shoot-publish__need">{{ ENFORCE ? `필수 사진 ${needPhotos}장 더 찍어 주세요` : waitUpload ? "사진을 올리고 있어요" : `사진을 ${needCount}장 이상 올려 주세요` }}</span>
-            <span v-else class="shoot-publish__need">차량번호를 적어 주세요</span>
+            <span v-else-if="!carOk" class="shoot-publish__need">{{ carNo.trim() ? "차량번호 형식을 확인해 주십시오" : "차량번호를 먼저 적어 주십시오" }}</span>
+            <span v-else-if="isCrew && !mediaOk" class="shoot-publish__need">{{ photos.length ? "사진을 올리고 있습니다" : "사진이나 영상을 찍어 주십시오" }}</span>
+            <span v-else-if="!photosOk" class="shoot-publish__need">{{ ENFORCE ? `필수 사진 ${needPhotos}장 더 찍어 주십시오` : waitUpload ? "사진을 올리고 있습니다" : `사진을 ${needCount}장 이상 올려 주십시오` }}</span>
+            <span v-else class="shoot-publish__need">차량번호를 적어 주십시오</span>
           </button>
         </footer>
       </section>
@@ -1268,7 +1268,7 @@ const leaveSave = async () => {
       <DraftSheet v-if="draftsOpen" :items="draftList" :closed="closedMeta" :busy="draftBusy" @close="draftsOpen = false" @open="openDraft" @remove="removeDraft" />
       <Confirm
         v-if="doneAsk"
-        :text="`등록했어요(시안 화면이라 실제로 등록하지는 않아요). 올린 ${video && !video.uploading ? (readyPhotos ? '사진·영상' : '영상') : `사진 ${readyPhotos}장`}으로 쇼츠도 바로 만들까요? 고르지 않아도 알아서 만들어요.`"
+        :text="`등록했습니다(시안 화면이라 실제로 등록하지는 않습니다). 올린 ${video && !video.uploading ? (readyPhotos ? '사진·영상' : '영상') : `사진 ${readyPhotos}장`}으로 쇼츠도 바로 만드시겠습니까? 고르지 않아도 알아서 만듭니다.`"
         cancel-text="나중에"
         ok-text="쇼츠 바로 만들기"
         @cancel="doneAsk = false"
@@ -1287,14 +1287,14 @@ const leaveSave = async () => {
         @shorts="upShorts"
         @fresh="upFresh"
       />
-      <Confirm v-if="confirm" :text="confirm.kind === 'photo' ? '사진을 삭제할까요?' : '영상을 삭제할까요?'" @cancel="confirm = null" @ok="confirmOk" />
-      <Confirm v-if="askDiscard" text="찍은 영상을 버리고 나갈까요? 등록 화면에는 남지 않아요." cancel-text="계속 보기" ok-text="버리기" has-dim @dim="askDiscard = null" @cancel="askDiscard = null" @ok="discardOk" />
+      <Confirm v-if="confirm" :text="confirm.kind === 'photo' ? '사진을 삭제하시겠습니까?' : '영상을 삭제하시겠습니까?'" @cancel="confirm = null" @ok="confirmOk" />
+      <Confirm v-if="askDiscard" text="찍은 영상을 버리고 나가시겠습니까? 등록 화면에는 남지 않습니다." cancel-text="계속 보기" ok-text="버리기" has-dim @dim="askDiscard = null" @cancel="askDiscard = null" @ok="discardOk" />
       <!-- 58: 「信息尚未发布完成,确认要离开吗？」 不保存 / 保存并退出(바깥을 누르면 그대로 머문다) -->
-      <Confirm v-if="askLeave" text="아직 등록을 마치지 않았어요. 나갈까요?" cancel-text="저장 안 함" ok-text="저장하고 나가기" has-dim @dim="askLeave = false" @cancel="leaveNoSave" @ok="leaveSave" />
+      <Confirm v-if="askLeave" text="아직 등록을 마치지 않았습니다. 나가시겠습니까?" cancel-text="저장 안 함" ok-text="저장하고 나가기" has-dim @dim="askLeave = false" @cancel="leaveNoSave" @ok="leaveSave" />
       <!-- 2026-10-29 컨설팅: 등록 화면 알림이 사진 칸을 가려서 아래 버튼 바로 위로 내린다 -->
       <Toast :text="toast" :class="PLUS && screen.name === 'main' && !regionOpen ? 'is-low' : ''" />
       <div v-if="PLUS && undo && screen.name === 'main'" class="shoot-undo" role="status">
-        <span>{{ undo.photo.slot === OTHER ? "기타" : itemLabel(undo.photo.slot) }} 사진을 지웠어요</span>
+        <span>{{ undo.photo.slot === OTHER ? "기타" : itemLabel(undo.photo.slot) }} 사진을 지웠습니다</span>
         <button type="button" @click="undoDrop">되돌리기</button>
       </div>
     </div>

@@ -16,8 +16,8 @@ const denied = () => props.kind === "denied";
   <div ref="box" class="shoot-perm" role="alertdialog" aria-modal="true" aria-labelledby="shoot-perm-t" aria-describedby="shoot-perm-d">
     <button type="button" class="shoot-icon-btn shoot-perm__close" aria-label="닫기" @click="emit('close')"><Mask :src="rd('close-outline')" /></button>
     <Mask :src="rd(what === 'photo' ? 'camera-outline-24' : 'video-camera-outline')" cls="shoot-perm__icon" />
-    <strong id="shoot-perm-t">{{ denied() ? "카메라 사용 권한이 필요해요" : "카메라를 쓸 수 없어요" }}</strong>
-    <p id="shoot-perm-d">{{ denied() ? permHelp() : `다른 앱이 카메라를 쓰고 있거나 카메라가 없는 기기예요. 다시 시도하거나 찍어 둔 ${what === "photo" ? "사진" : "영상"}을 올려 주세요.` }}</p>
+    <strong id="shoot-perm-t">{{ denied() ? "카메라 사용 권한이 필요합니다" : "카메라를 쓸 수 없습니다" }}</strong>
+    <p id="shoot-perm-d">{{ denied() ? permHelp() : `다른 앱이 카메라를 쓰고 있거나 카메라가 없는 기기입니다. 다시 시도하거나 찍어 둔 ${what === "photo" ? "사진" : "영상"}을 올려 주십시오.` }}</p>
     <button type="button" class="is-ok" data-autofocus="" @click="emit('retry')">{{ denied() ? "카메라 권한 허용" : "다시 시도" }}</button>
     <button type="button" @click="emit('album')">{{ denied() ? (what === "photo" ? "앨범에서 사진 올리기" : "찍어 둔 영상 올리기") : "앨범에서 선택" }}</button>
     <button v-if="showCourse" type="button" class="shoot-perm__link" @click="emit('course')">촬영 코스 먼저 고르기</button>

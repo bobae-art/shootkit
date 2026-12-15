@@ -15,7 +15,7 @@ const load = async () => {
   try {
     view.value = await fetchShoot(props.id);
   } catch (e) {
-    error.value = e instanceof UploadError ? e.message : "불러오지 못했어요.";
+    error.value = e instanceof UploadError ? e.message : "불러오지 못했습니다.";
   } finally {
     loading.value = false;
   }
@@ -40,7 +40,7 @@ const home = computed(() => {
       <a :href="home" class="shoot-seen__back">촬영 화면으로</a>
       <h1>올린 내용 · {{ code }}</h1>
     </header>
-    <p v-if="loading" class="shoot-seen__msg" role="status">불러오는 중이에요</p>
+    <p v-if="loading" class="shoot-seen__msg" role="status">불러오는 중입니다</p>
     <div v-else-if="error" class="shoot-seen__msg" role="alert">
       <p>{{ error }}</p>
       <button type="button" @click="load">다시 불러오기</button>
@@ -65,7 +65,7 @@ const home = computed(() => {
           </li>
         </ul>
       </template>
-      <p class="shoot-seen__note">임시 시험 서버에 있는 파일이에요. 주소를 아는 사람은 볼 수 있으니 시험용 차량만 올려 주세요.</p>
+      <p class="shoot-seen__note">임시 시험 서버에 있는 파일입니다. 주소를 아는 사람은 볼 수 있으니 시험용 차량만 올려 주십시오.</p>
     </template>
   </main>
 </template>

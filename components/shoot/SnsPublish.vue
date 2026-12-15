@@ -23,9 +23,9 @@ const iconOf = (id: PlatformId) => icon("dealer-profile", `${id}.svg`);
 // 공식 개발자 문서 기준 조건(2026-10-22 확인 · 2026-10-29 유튜브 정정: 해시태그 요구 없음, 미검증 프로젝트도 비공개 강제 아님(공식 문서))
 const PLATFORMS: Array<{ id: PlatformId; name: string; where: string; rule: string; placeholder: string }> = [
   { id: "instagram", name: "인스타그램", where: "릴스", rule: "프로페셔널(비즈니스·크리에이터) 계정만 가능 · 하루 100개까지", placeholder: "인스타그램 계정" },
-  { id: "tiktok", name: "틱톡", where: "동영상", rule: "보배드림 앱 심사 전에는 ‘나만 보기’로 올라가요", placeholder: "틱톡 계정" },
+  { id: "tiktok", name: "틱톡", where: "동영상", rule: "보배드림 앱 심사 전에는 ‘나만 보기’로 올라갑니다", placeholder: "틱톡 계정" },
   { id: "facebook", name: "페이스북", where: "페이지 릴스", rule: "개인 프로필은 안 되고 상사·딜러 페이지만 가능 · 하루 30개", placeholder: "페이스북 페이지 이름" },
-  { id: "youtube", name: "유튜브", where: "쇼츠", rule: "3분 이하 세로 영상은 자동으로 쇼츠가 돼요 · 하루 100개까지", placeholder: "유튜브 채널 이름" },
+  { id: "youtube", name: "유튜브", where: "쇼츠", rule: "3분 이하 세로 영상은 자동으로 쇼츠가 됩니다 · 하루 100개까지", placeholder: "유튜브 채널 이름" },
 ];
 const APP_ORDER: PlatformId[] = ["instagram", "tiktok", "youtube", "facebook"];
 const appItem = (id: PlatformId) => PLATFORMS.find((platform) => platform.id === id)!;
@@ -71,9 +71,9 @@ const fileName = () => {
 const copyCaption = async () => {
   try {
     await navigator.clipboard.writeText(caption.value);
-    onToast("글을 복사했어요");
+    onToast("글을 복사했습니다");
   } catch {
-    onToast("복사하지 못했어요. 글을 길게 눌러 복사해 주세요");
+    onToast("복사하지 못했습니다. 글을 길게 눌러 복사해 주십시오");
   }
 };
 
@@ -93,7 +93,7 @@ const shareToApp = async (target?: PlatformId) => {
     const data: ShareData = { files: [file], text: caption.value, title: props.made.title };
     if (navigator.canShare?.(data)) {
       await navigator.share(data);
-      if (name) onToast(`${name}에 올리면 글은 붙여넣기만 하면 돼요(복사해 두었어요)`);
+      if (name) onToast(`${name}에 올리면 글은 붙여넣기만 하면 됩니다(복사해 두었습니다)`);
       return;
     }
   } catch (error) {
@@ -103,7 +103,7 @@ const shareToApp = async (target?: PlatformId) => {
   link.href = props.made.url;
   link.download = fileName();
   link.click();
-  onToast(name ? `영상을 내려받고 글을 복사했어요. ${name} 앱에서 올려 주세요` : "영상을 내려받고 글을 복사했어요. 각 앱에서 올려 주세요");
+  onToast(name ? `영상을 내려받고 글을 복사했습니다. ${name} 앱에서 올려 주십시오` : "영상을 내려받고 글을 복사했습니다. 각 앱에서 올려 주십시오");
 };
 
 // ② 시안: 연결한 계정마다 올리기 → 처리 → 게시 순서를 보여 준다(실제 전송 없음).
@@ -127,7 +127,7 @@ const publishAll = async () => {
     }
   }
   running.value = false;
-  onToast(`${list.map((item) => item.name).join(" · ")} 게시 흐름을 확인했어요(시안이라 실제로 올라가지 않아요)`);
+  onToast(`${list.map((item) => item.name).join(" · ")} 게시 흐름을 확인했습니다(시안이라 실제로 올라가지 않습니다)`);
 };
 
 const startEdit = (id: PlatformId) => {
@@ -149,7 +149,7 @@ const disconnect = (id: PlatformId) => {
   accounts.value = next;
 };
 const stepOf = (id: PlatformId): Status => status.value[id] ?? "idle";
-const primaryText = computed(() => (running.value ? "올리는 중…" : targets.value.length ? `${targets.value.length}개 계정에 올리기` : "계정을 연결해 주세요"));
+const primaryText = computed(() => (running.value ? "올리는 중…" : targets.value.length ? `${targets.value.length}개 계정에 올리기` : "계정을 연결해 주십시오"));
 </script>
 <template>
   <section class="sfp" aria-labelledby="sfp-title">
@@ -163,19 +163,19 @@ const primaryText = computed(() => (running.value ? "올리는 중…" : targets
 
     <div class="sfp-block">
       <b>앱으로 올리기</b>
-      <p>아이콘을 누르면 그 앱의 게시 화면으로 영상이 넘어가요. 글은 자동으로 복사돼요.</p>
+      <p>아이콘을 누르면 그 앱의 게시 화면으로 영상이 넘어갑니다. 글은 자동으로 복사됩니다.</p>
       <div class="sfp-apps" role="group" aria-label="앱으로 올리기">
         <button v-for="id in APP_ORDER" :key="id" type="button" :aria-label="`${appItem(id).name}에 올리기`" @click="shareToApp(id)"><img :src="iconOf(id)" alt="" aria-hidden="true" /><span>{{ appItem(id).name }}</span></button>
         <button type="button" aria-label="다른 앱으로 공유" @click="shareToApp()"><i aria-hidden="true">···</i><span>기타</span></button>
       </div>
-      <p class="sfp-hint">보배드림 앱에서는 버튼 하나로 인스타그램 릴스 · 틱톡 · 페이스북 릴스 편집 화면이 바로 열려요(캡컷과 같은 방식). 웹에서는 공유창에서 앱을 골라 주세요.</p>
+      <p class="sfp-hint">보배드림 앱에서는 버튼 하나로 인스타그램 릴스 · 틱톡 · 페이스북 릴스 편집 화면이 바로 열립니다(캡컷과 같은 방식). 웹에서는 공유창에서 앱을 골라 주십시오.</p>
     </div>
 
     <details v-if="compact && SHOW_DIRECT" class="sfp-more">
       <summary>SNS 계정 직접 연결 · 고급</summary>
       <div class="sfp-block">
         <b>연결한 계정에 바로 올리기 <em>시안</em></b>
-        <p>한 번 연결하면 버튼 하나로 여러 계정에 동시에 올려요. 실제 연결·게시는 서버 단계에서 열려요.</p>
+        <p>한 번 연결하면 버튼 하나로 여러 계정에 동시에 올립니다. 실제 연결·게시는 서버 단계에서 열립니다.</p>
         <ul class="sfp-list">
           <li v-for="item in PLATFORMS" :key="item.id">
             <img :src="iconOf(item.id)" alt="" aria-hidden="true" />
@@ -183,7 +183,7 @@ const primaryText = computed(() => (running.value ? "올리는 중…" : targets
             <label v-if="accounts[item.id]?.handle" class="sfp-toggle"><input type="checkbox" :checked="accounts[item.id]!.on" :disabled="running" @change="toggleOn(item.id, ($event.target as HTMLInputElement).checked)" /><span>올리기</span></label>
             <button v-else type="button" class="sfp-connect" @click="startEdit(item.id)">연결하기</button>
             <div v-if="editing === item.id" class="sfp-connect-form">
-              <p>실제 서비스에서는 {{ item.name }} 로그인 창이 열리고, 보배드림이 영상을 올리도록 허락하는 단계를 거쳐요. 시안에서는 계정 이름만 기억해요.</p>
+              <p>실제 서비스에서는 {{ item.name }} 로그인 창이 열리고, 보배드림이 영상을 올리도록 허락하는 단계를 거칩니다. 시안에서는 계정 이름만 기억합니다.</p>
               <div>
                 <input :value="draft" :placeholder="item.placeholder" :aria-label="item.placeholder" @input="draft = ($event.target as HTMLInputElement).value" />
                 <button type="button" :disabled="!draft.trim()" @click="connect(item.id)">연결</button>
@@ -198,7 +198,7 @@ const primaryText = computed(() => (running.value ? "올리는 중…" : targets
     </details>
     <div v-else-if="!compact" class="sfp-block">
       <b>연결한 계정에 바로 올리기 <em>시안</em></b>
-      <p>한 번 연결하면 버튼 하나로 여러 계정에 동시에 올려요. 실제 연결·게시는 서버 단계에서 열려요.</p>
+      <p>한 번 연결하면 버튼 하나로 여러 계정에 동시에 올립니다. 실제 연결·게시는 서버 단계에서 열립니다.</p>
       <ul class="sfp-list">
         <li v-for="item in PLATFORMS" :key="item.id">
           <img :src="iconOf(item.id)" alt="" aria-hidden="true" />
@@ -206,7 +206,7 @@ const primaryText = computed(() => (running.value ? "올리는 중…" : targets
           <label v-if="accounts[item.id]?.handle" class="sfp-toggle"><input type="checkbox" :checked="accounts[item.id]!.on" :disabled="running" @change="toggleOn(item.id, ($event.target as HTMLInputElement).checked)" /><span>올리기</span></label>
           <button v-else type="button" class="sfp-connect" @click="startEdit(item.id)">연결하기</button>
           <div v-if="editing === item.id" class="sfp-connect-form">
-            <p>실제 서비스에서는 {{ item.name }} 로그인 창이 열리고, 보배드림이 영상을 올리도록 허락하는 단계를 거쳐요. 시안에서는 계정 이름만 기억해요.</p>
+            <p>실제 서비스에서는 {{ item.name }} 로그인 창이 열리고, 보배드림이 영상을 올리도록 허락하는 단계를 거칩니다. 시안에서는 계정 이름만 기억합니다.</p>
             <div>
               <input :value="draft" :placeholder="item.placeholder" :aria-label="item.placeholder" @input="draft = ($event.target as HTMLInputElement).value" />
               <button type="button" :disabled="!draft.trim()" @click="connect(item.id)">연결</button>

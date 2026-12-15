@@ -46,10 +46,10 @@ onBeforeUnmount(() => {
             :class="`${photo.slot === it.id ? 'is-on' : ''} ${isRequiredItem(it.id) ? 'is-req' : ''}`"
             :aria-pressed="photo.slot === it.id"
             @click="emit('pick', it.id)"
-          >{{ it.label }}<img v-if="ownerOf(it.id)" :src="ownerOf(it.id)!.src" alt="" title="이 칸의 사진과 맞바꿔요" /></button>
+          >{{ it.label }}<img v-if="ownerOf(it.id)" :src="ownerOf(it.id)!.src" alt="" title="이 칸의 사진과 맞바꿉니다" /></button>
         </div>
       </section>
     </div>
-    <p class="shoot-sort-sheet__note">사진이 있는 칸을 고르면 두 사진을 맞바꿔요.</p>
+    <p class="shoot-sort-sheet__note">사진이 있는 칸을 고르면 두 사진을 맞바꿉니다.</p>
   </div>
 </template>
