@@ -40,7 +40,7 @@ async function modelBytes(onProgress?: (p: number) => void): Promise<ArrayBuffer
     cache = null;
   }
   const res = await fetch(url);
-  if (!res.ok || !res.body) throw new ShowroomError("차 찾기 기능을 내려받지 못했어요. 인터넷을 확인해 주세요.");
+  if (!res.ok || !res.body) throw new ShowroomError("차 찾기 기능을 내려받지 못했습니다. 인터넷을 확인해 주십시오.");
   const total = Number(res.headers.get("content-length")) || 4_600_000;
   const reader = res.body.getReader();
   const parts: Uint8Array[] = [];
@@ -74,7 +74,7 @@ function load(onProgress?: (p: number) => void) {
       return { ort, session };
     })().catch((e) => {
       sessionP = null;
-      throw e instanceof ShowroomError ? e : new ShowroomError("차 찾기 기능을 열지 못했어요.");
+      throw e instanceof ShowroomError ? e : new ShowroomError("차 찾기 기능을 열지 못했습니다.");
     });
   }
   return sessionP;
@@ -85,7 +85,7 @@ const loadImg = (src: string) =>
     const i = new Image();
     i.crossOrigin = "anonymous";
     i.onload = () => ok(i);
-    i.onerror = () => no(new ShowroomError("사진을 열지 못했어요."));
+    i.onerror = () => no(new ShowroomError("사진을 열지 못했습니다."));
     i.src = src;
   });
 
@@ -195,8 +195,8 @@ export async function makeShowroom(src: string, style: ShowroomStyle, onProgress
   const img = await loadImg(src);
   const mask = await carMask(img, onProgress);
   const { canvas: mc, box, area } = maskCanvas(mask);
-  if (area < 0.03 || box.x1 < 0) throw new ShowroomError("사진에서 차를 찾지 못했어요. 차 전체가 보이는 외관 사진으로 해 주세요.");
-  if (area > 0.85) throw new ShowroomError("차가 화면을 거의 다 채워서 배경을 바꿀 수 없어요. 조금 물러서서 찍어 주세요.");
+  if (area < 0.03 || box.x1 < 0) throw new ShowroomError("사진에서 차를 찾지 못했습니다. 차 전체가 보이는 외관 사진으로 해 주십시오.");
+  if (area > 0.85) throw new ShowroomError("차가 화면을 거의 다 채워서 배경을 바꿀 수 없습니다. 조금 물러서서 찍어 주십시오.");
 
   const k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
   const W = Math.round(img.naturalWidth * k);

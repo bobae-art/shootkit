@@ -40,10 +40,10 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new UploadError("인터넷 연결을 확인해 주세요.", "offline");
+    throw new UploadError("인터넷 연결을 확인해 주십시오.", "offline");
   }
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || j.ok === false) throw Object.assign(new UploadError(j.error || "서버가 잠시 응답하지 않아요.", j.code || String(res.status)), { body: j });
+  if (!res.ok || j.ok === false) throw Object.assign(new UploadError(j.error || "서버가 잠시 응답하지 않습니다.", j.code || String(res.status)), { body: j });
   return j as T;
 }
 
@@ -68,17 +68,17 @@ function putFile(pathname: string, blob: Blob, type: string, onLoaded: (loaded: 
         j = JSON.parse(x.responseText);
       } catch {}
       if (x.status >= 200 && x.status < 300 && j.pathname) resolve({ pathname: j.pathname });
-      else reject(new UploadError(j.error || "파일을 올리지 못했어요.", j.code || String(x.status)));
+      else reject(new UploadError(j.error || "파일을 올리지 못했습니다.", j.code || String(x.status)));
     };
-    x.onerror = () => reject(new UploadError("인터넷 연결을 확인해 주세요.", "offline"));
-    x.ontimeout = () => reject(new UploadError("올리는 데 너무 오래 걸려요. 다시 시도해 주세요.", "timeout"));
+    x.onerror = () => reject(new UploadError("인터넷 연결을 확인해 주십시오.", "offline"));
+    x.ontimeout = () => reject(new UploadError("올리는 데 너무 오래 걸립니다. 다시 시도해 주십시오.", "timeout"));
     x.send(blob);
   });
 }
 
 async function blobOf(src: string): Promise<Blob> {
   const r = await fetch(src);
-  if (!r.ok) throw new UploadError("찍은 파일을 읽지 못했어요.", "read");
+  if (!r.ok) throw new UploadError("찍은 파일을 읽지 못했습니다.", "read");
   return r.blob();
 }
 
@@ -152,7 +152,7 @@ export async function uploadShoot(
     }
   };
   await Promise.all([work(), work(), work()]);
-  if (state.failed.length) throw new UploadError(`${state.failed.length}개를 올리지 못했어요.`, "partial");
+  if (state.failed.length) throw new UploadError(`${state.failed.length}개를 올리지 못했습니다.`, "partial");
   onProgress({ done: total, total, pct: 99, label: "등록 확인" });
   const files = items.map((i) => state.done[i.key + i.kind]);
   const s = await api<{ id: string; photos: unknown[]; videos: unknown[]; submittedAt: string }>(`/api/shoots/${id}/submit`, { files, ...(ai ? { edit: ai.edit, manifest: ai.manifest(videoPath, photoPath) } : {}) });
@@ -172,7 +172,7 @@ export type ShootView = {
   videos: { pathname: string; url: string; size: number }[];
 };
 export const fetchShoot = (id: string) =>
-  uploadOn() ? api<ShootView>(`/api/shoots/${encodeURIComponent(id)}`) : Promise.reject(new UploadError("업로드 서버가 아직 연결되지 않았어요.", "off"));
+  uploadOn() ? api<ShootView>(`/api/shoots/${encodeURIComponent(id)}`) : Promise.reject(new UploadError("업로드 서버가 아직 연결되지 않았습니다.", "off"));
 
 /** 파일 이름 번호(01-…)로 이름표 찾기 */
 export function labelOf(v: ShootView, kind: "photo" | "video", pathname: string): string {

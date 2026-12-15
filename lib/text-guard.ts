@@ -31,7 +31,7 @@ export function guard(fields: [string, string][]): GuardIssue[] {
 }
 
 export const guardText = (g: GuardIssue) =>
-  g.kind === "word" ? `${g.field}: 「${g.words.join("」 「")}」 같은 판단 표현은 쓸 수 없어요` : `${g.field}: 휴대폰 번호는 쓸 수 없어요 · 050 안심번호를 적어 주세요`;
+  g.kind === "word" ? `${g.field}: 「${g.words.join("」 「")}」 같은 판단 표현은 쓸 수 없습니다` : `${g.field}: 휴대폰 번호는 쓸 수 없습니다 · 050 안심번호를 적어 주십시오`;
 
 /** 사진 칸 이름을 자막 초안으로: 「좌측 전면 45°」 → 「좌측 전면」, 「기타」 → 빈칸 */
 export function cleanLabel(label: string): string {

@@ -5,14 +5,14 @@
 export type QcIssue = "dark" | "bright" | "blur";
 
 export const QC_TEXT: Record<QcIssue, string> = {
-  dark: "사진이 어두워요",
-  bright: "빛이 너무 강해 하얗게 날아갔어요",
-  blur: "사진이 흔들렸어요",
+  dark: "사진이 어둡습니다",
+  bright: "빛이 너무 강해 하얗게 날아갔습니다",
+  blur: "사진이 흔들렸습니다",
 };
 export const QC_TIP: Record<QcIssue, string> = {
-  dark: "밝은 곳에서 다시 찍거나 플래시를 켜 보세요",
-  bright: "해를 등지고 다시 찍어 보세요",
-  blur: "휴대폰을 멈춘 채 다시 찍어 보세요",
+  dark: "밝은 곳에서 다시 찍거나 플래시를 켜 보십시오",
+  bright: "해를 등지고 다시 찍어 보십시오",
+  blur: "휴대폰을 멈춘 채 다시 찍어 보십시오",
 };
 
 /** 판정 기준(2026-10-31 실매물 사진 · 흐리게 만든 사본으로 맞춤, 실제 폰 사진으로 다시 볼 것) */

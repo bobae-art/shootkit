@@ -189,7 +189,7 @@ async function remux(blobs: Blob[], onProgress?: (p: number) => void): Promise<B
 export const isIOS = () =>
   typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 /** 안드로이드 등 터치 폰(아이폰 아님): 다운로드로 바로 저장되고 갤러리의 Download 앨범에 보인다 */
-export const savedWhere = () => (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches && !isIOS() ? " · 갤러리의 「Download」 앨범에 있어요" : "");
+export const savedWhere = () => (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches && !isIOS() ? " · 갤러리의 「Download」 앨범에 있습니다" : "");
 
 /** 내 폰에 저장.
  * 2026-11-04 필드테스트 「내 폰에 저장을 누르면 공유가 뜸(카톡으로 보내고 받아서 저장)」:

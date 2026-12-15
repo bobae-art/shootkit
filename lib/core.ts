@@ -122,10 +122,10 @@ export const MAX_EXTRA = 6;
 export const maxExtraOf = (r: ShootRole = roleNow()) => roleDef(r).maxExtra ?? MAX_EXTRA;
 /** 녹화 전 한 줄 동작 안내(2026-10-26 컨설팅: 「촬영 항목이 맞는지 확인」 대신 할 일을 말한다). 없으면 예시 안내의 첫 문장 */
 export const STAGE_DO: Partial<Record<string, string>> = {
-  exterior: "차 앞에서 시작해 차 주위를 천천히 한 바퀴 돌아 주세요",
-  interior: "계기판부터 뒷좌석까지 천천히 비춰 주세요",
-  engine: "보닛을 열고 엔진룸을 천천히 훑어 주세요",
-  trunk: "트렁크를 열고 바닥까지 보여 주세요",
+  exterior: "차 앞에서 시작해 차 주위를 천천히 한 바퀴 돌아 주십시오",
+  interior: "계기판부터 뒷좌석까지 천천히 비춰 주십시오",
+  engine: "보닛을 열고 엔진룸을 천천히 훑어 주십시오",
+  trunk: "트렁크를 열고 바닥까지 보여 주십시오",
 };
 export const stageDo = (k: VideoStage) => STAGE_DO[k] ?? stageGuide(k).how.split(/(?<=[.요])\s/)[0].replace(/\.$/, "");
 /** 촬영 코스(2026-10-24 「촬영 부위 순서를 정하자」 · 2026-10-29 3차 컨설팅: 역할별 코스는 JSON video.courses). 차 주위를 걷는 순서대로 정한다. */
@@ -195,7 +195,7 @@ export const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0"
 export const isStandalone = () =>
   typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 export const permHelp = () =>
-  isStandalone() ? "휴대폰 설정 → 보배드림 촬영 → 카메라를 켜 주세요." : "주소창 옆 자물쇠(설정) 아이콘 → 카메라 → 허용을 눌러 주세요.";
+  isStandalone() ? "휴대폰 설정 → 보배드림 촬영 → 카메라를 켜 주십시오." : "주소창 옆 자물쇠(설정) 아이콘 → 카메라 → 허용을 눌러 주십시오.";
 
 export function readDuration(url: string) {
   return new Promise<number>((resolve) => {

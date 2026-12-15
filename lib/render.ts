@@ -249,7 +249,7 @@ function drawDamage(ctx: CanvasRenderingContext2D, plan: ShortformPlan, top: num
   ctx.restore();
   return h + Math.round(size * 0.6);
 }
-const phoneNote = (plan: ShortformPlan) => (plan.dealer.phone ? (plan.dealer.note ?? "안심번호로 바로 연결돼요") : "");
+const phoneNote = (plan: ShortformPlan) => (plan.dealer.phone ? (plan.dealer.note ?? "안심번호로 바로 연결됩니다") : "");
 
 function drawEndCard(ctx: CanvasRenderingContext2D, plan: ShortformPlan, local: number) {
   const { width: W, height: H } = plan;
@@ -292,7 +292,7 @@ function drawEndCard(ctx: CanvasRenderingContext2D, plan: ShortformPlan, local: 
     if (qr) {
       const size = 168;
       ctx.drawImage(qr, (W - size) / 2, py + pr + 236, size, size);
-      ctx.fillText("찍으면 매물 상세로 가요", W / 2, py + pr + 236 + size + 30);
+      ctx.fillText("찍으면 매물 상세로 갑니다", W / 2, py + pr + 236 + size + 30);
     }
     ctx.restore();
     ctx.save();
@@ -712,7 +712,7 @@ export async function exportMp4(plan: ShortformPlan, onProgress: (ratio: number)
   const outW = Math.round(plan.width * scale);
   const outH = Math.round(plan.height * scale);
   const codec = await getFirstEncodableVideoCodec(["avc", "vp9", "av1"], { width: outW, height: outH });
-  if (!codec) throw new Error("이 브라우저에서는 mp4를 만들 수 없어요. 크롬·엣지·최신 사파리에서 열어 주세요.");
+  if (!codec) throw new Error("이 브라우저에서는 mp4를 만들 수 없습니다. 크롬·엣지·최신 사파리에서 열어 주십시오.");
   const audioCodec = typeof OfflineAudioContext !== "undefined" ? await getFirstEncodableAudioCodec(["aac", "opus"], { numberOfChannels: 2, sampleRate: 48000 }).catch(() => null) : null;
   const canvas = document.createElement("canvas");
   canvas.width = outW;
@@ -783,6 +783,6 @@ export async function exportMp4(plan: ShortformPlan, onProgress: (ratio: number)
   await output.finalize();
   onProgress(1);
   const buffer = (output.target as InstanceType<typeof BufferTarget>).buffer;
-  if (!buffer) throw new Error("영상을 만들지 못했어요.");
+  if (!buffer) throw new Error("영상을 만들지 못했습니다.");
   return new Blob([buffer], { type: "video/mp4" });
 }
