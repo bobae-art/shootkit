@@ -47,7 +47,7 @@ const home = computed(() => {
     </div>
     <template v-else-if="view">
       <p class="shoot-seen__meta">
-        {{ view.status === "submitted" ? "등록 완료" : "올리는 중" }} · {{ view.region.sido }}{{ view.region.gugun ? ` ${view.region.gugun}` : "" }} · {{ view.role === "crew" ? "촬영팀" : "딜러" }} · {{ when(view.submittedAt ?? view.createdAt) }}
+        {{ view.status === "submitted" ? "등록 완료" : "올리는 중" }} · <template v-if="view.region?.sido && view.region.sido !== '미입력'">{{ view.region.sido }}{{ view.region.gugun ? ` ${view.region.gugun}` : "" }} · </template>{{ view.role === "crew" ? "촬영팀" : "딜러" }} · {{ when(view.submittedAt ?? view.createdAt) }}
       </p>
       <h2>사진 {{ view.photos.length }}장</h2>
       <ul class="shoot-seen__grid">

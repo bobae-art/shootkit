@@ -12,7 +12,6 @@ import PhotoSort from "./PhotoSort.vue";
 import VideoCapture from "./VideoCapture.vue";
 import VideoPreview from "./VideoPreview.vue";
 import CoverPicker from "./CoverPicker.vue";
-import RegionSheet from "./RegionSheet.vue";
 import RulesPage from "./RulesPage.vue";
 import DraftSheet from "./DraftSheet.vue";
 import ProgressSheet from "./ProgressSheet.vue";
@@ -48,7 +47,7 @@ type Screen =
   | { name: "sort"; fresh: string[] };
 
 const screen = shallowRef<Screen>({ name: "main" });
-// 2026-12-14 정책: 차량번호(필수)를 먼저 적어야 사진·영상 촬영으로 넘어간다(딜러·촬영팀 모두). 차량명·소재지는 선택.
+// 2026-12-14 정책: 차량번호(필수)를 먼저 적어야 사진·영상 촬영으로 넘어간다(딜러·촬영팀 모두). 차량명은 선택. 소재지 칸은 2026-12-15 뺐다.
 // 매물 등록 화면에서 온 경우(FROM_REG)는 그 화면이 차량 정보를 받으므로 묻지 않는다.
 const carNo = ref("");
 const carName = ref("");
@@ -604,7 +603,7 @@ const applyDraft = (d: Draft) => {
   releaseVideo(video.value);
   photos.value = sortBySlot(d.photos);
   video.value = d.video;
-  region.value = d.region;
+  region.value = null; // 2026-12-15 소재지 칸을 뺐다: 예전 임시저장의 소재지도 쓰지 않는다
   carNo.value = d.car?.carNo ?? "";
   carName.value = d.car?.carName ?? "";
   carTried.value = false;
@@ -1052,14 +1051,7 @@ const leaveSave = async () => {
             <label for="shoot-carname" class="shoot-car__sub">차량명 <em>(선택)</em></label>
             <input id="shoot-carname" v-model="carName" class="shoot-car__input" maxlength="60" placeholder="예: 그랜저 IG 3.0 익스클루시브" autocomplete="off" />
           </section>
-          <section v-if="!FROM_REG" class="shoot-field">
-            <h3>차량 소재지 <em>{{ PLUS ? "(선택)" : "(필수)" }}</em></h3>
-            <button v-if="PLUS" type="button" :class="`shoot-region-btn ${region ? 'is-on' : ''}`" aria-haspopup="dialog" @click="regionOpen = true">
-              {{ region ? `${region.sido}${region.gu ? ` ${region.gu}` : ""}` : "시·도와 시·군·구를 골라 주십시오" }}
-              <Mask :src="rd('back-outline-24')" cls="is-fwd" />
-            </button>
-            <p v-else class="shoot-field__value">서울</p>
-          </section>
+          <!-- 2026-12-15: 차량 소재지 칸은 뺐다(앱과 같게). 서버에는 앱처럼 「미입력」, AI 설명(JSON)에는 null 로 간다 -->
 
           <section ref="mediaRef" class="shoot-field">
             <div class="shoot-field__head">
@@ -1201,17 +1193,6 @@ const leaveSave = async () => {
         </footer>
       </section>
 
-      <RegionSheet
-        v-if="regionOpen"
-        :value="region"
-        @close="regionOpen = false"
-        @pick="
-          (r: { sido: string; gu: string }) => {
-            region = r;
-            regionOpen = false;
-          }
-        "
-      />
       <PhotoCapture
         v-if="screen.name === 'capture'"
         :existing="photos"

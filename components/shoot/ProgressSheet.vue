@@ -28,7 +28,7 @@ useDialogFocus(box, () => emit("close"));
           <em>{{ r.got }} / {{ r.max }}%</em>
         </li>
       </ul>
-      <p class="shoot-progress-sheet__note">완성도가 낮아도 사진 1장과 소재지만 있으면 등록할 수 있습니다.</p>
+      <p class="shoot-progress-sheet__note">완성도가 낮아도 차량번호와 사진 1장만 있으면 등록할 수 있습니다.</p>
     </div>
   </div>
 </template>
