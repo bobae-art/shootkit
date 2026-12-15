@@ -61,7 +61,7 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
   "localShootId": "94d76c0045306a90",
   "createdAt": "2026-12-15T06:40:35.224Z",
   "catalogVersion": "2026-12-14",
-  "vehicle": { "carName": "그랜저 IG 3.0 익스클루시브", "carNo": "12가3456", "listingId": null, "conditions": [] },
+  "vehicle": { "carName": "그랜저 IG 3.0 익스클루시브", "carNo": "12가3456", "conditions": [] },
   "region": null,
   "edit": { "mode": "ai", "memo": "파노라마 선루프를 강조해 주세요" },
   "clips": [
@@ -94,7 +94,8 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 
 > **앱 · 웹 같은 모양(2026-12-15)**: 직원은 앱으로도, 웹으로도 찍어요. 어느 쪽으로 찍든 **서버가 받는 칸 이름과 구조는 똑같아요**(파일 이름 규칙 `nn-칸_이름.mp4/jpg` 도 같음). 다른 것은 아래뿐이에요.
 > - `client`: 앱 = `bbm-shorts-staff-android`, 웹 = `nuxt-shootkit` (어디서 찍었는지)
-> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`·`region`(웹만 적을 수 있음), `listingId`(앱만 적을 수 있음, 비면 null)
+> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`·`region`(웹만 적을 수 있음), `conditions`(앱만 고름, 웹은 `[]`)
+> - 매물번호 · 직원 이름은 2026-12-15부터 앱 · 웹 모두 보내지 않아요.
 > - 시각(`createdAt`·`recordedAt`·`takenAt`)은 모두 UTC(끝이 `Z`)
 > - ① 처음 요청(`POST /api/shoots`)의 manifest 는 `file` 이 `null`, ③ 등록 확인(`submit`)의 manifest 에 실제 파일 이름이 들어가요.
 
@@ -110,7 +111,7 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 | `stage` | 칸의 내부 이름(`opt-` + optionId). 딜러 영상은 촬영 단계 이름. |
 | `take` · `recordedAt` | 같은 칸을 몇 번째로 찍었는지 · 찍은 시각. 앱만 알아요(웹은 null). |
 | `localShootId` | 폰 안의 촬영 번호. 같은 촬영을 다시 올리면 같은 값이에요. |
-| `vehicle.carNo` · `vehicle.carName` | **차량번호는 필수**(웹·앱 모두 촬영 시작 전에 맨 먼저 적어야 촬영으로 넘어가요, 띄어쓰기 뺀 형태 예: `12가3456`). **차량명은 선택**이라 빈 글자(`""`)로 올 수 있어요(웹은 `listingId: null`·`conditions: []`). 차량명이 비었으면 자동화 프롬프트는 영상 정보만으로 소개해 주세요. 차량번호는 매물 확인에 써요(숏폼 화면에 번호를 넣을지는 서버 쪽에서 정해 주세요). |
+| `vehicle.carNo` · `vehicle.carName` | **차량번호는 필수**(웹·앱 모두 촬영 시작 전에 맨 먼저 적어야 촬영으로 넘어가요, 띄어쓰기 뺀 형태 예: `12가3456`). **차량명은 선택**이라 빈 글자(`""`)로 올 수 있어요(웹은 `conditions: []`). 차량명이 비었으면 자동화 프롬프트는 영상 정보만으로 소개해 주세요. 차량번호는 매물 확인에 써요(숏폼 화면에 번호를 넣을지는 서버 쪽에서 정해 주세요). |
 
 웹(딜러 촬영 단계)처럼 옵션 칸이 아닌 영상은 `optionId`·`zone`·`ruleId` 가 `null` 이고 `label`·`desc` 만 있어요. 앨범에서 불러온 영상은 `label: "불러온 영상"` 이라 AI 가 직접 봐야 해요.
 
