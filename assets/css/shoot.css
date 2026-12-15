@@ -6319,6 +6319,18 @@ body:has(.shoot-layer) .shoot-install {
   color: #222 !important;
   background: none !important;
 }
+.shoot-ogrid__what {
+  margin: 8px 16px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff4ef;
+  color: var(--shoot-sub);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.shoot-ogrid__what b {
+  color: var(--shoot-accent, #ff5b29);
+}
 .shoot-ogrid__sum {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
