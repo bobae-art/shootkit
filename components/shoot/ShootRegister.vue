@@ -789,6 +789,8 @@ watch([photos, video, region, carNo, carName], () => {
 /** 이 촬영의 폰 안 번호(앱 manifest.localShootId 와 같은 항목, 2026-12-15). 「새 차 찍기」 때 새로 만든다 */
 const newLocalId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
 let localShootId = newLocalId();
+/** 촬영 시작 시각(manifest.createdAt — 앱과 같은 뜻, 처음 요청과 마무리 요청에 같은 값) */
+let shootStartedAt = new Date().toISOString();
 const upItems = (): UpItem[] => {
   const ready = photos.value.filter((p) => !p.uploading);
   // 촬영팀 사진 파일 이름도 칸 이름(예: 01-좌측_전면_45.jpg, 2026-12-15) — 앱과 같게
@@ -842,6 +844,7 @@ const startUpload = async () => {
                 photoOf,
                 photoCount: items.filter((i) => i.kind === "photo").length,
                 localShootId,
+                createdAt: shootStartedAt,
               }),
           }
         : undefined,
@@ -861,6 +864,7 @@ const upShorts = () => {
 };
 const upFresh = () => {
   localShootId = newLocalId();
+  shootStartedAt = new Date().toISOString();
   void clearTake();
   upPhase.value = null;
   upState = { id: null, done: {}, failed: [] };
