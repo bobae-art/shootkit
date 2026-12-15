@@ -641,7 +641,7 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
         <button v-if="PLUS && !recording && !GRID" type="button" class="shoot-stage-add" :disabled="phase === 'merging'" :aria-label="`단계 편집 · 지금 ${courseLabel(stages)}`" @click="pickOpen = true"><Mask :src="rd('edit-outline')" />단계 편집</button>
         <!-- 2026-12-14 촬영팀: 칸 줄 대신 옵션 바둑판으로 돌아가는 버튼 -->
         <button v-if="GRID && !recording" type="button" class="shoot-ogrid-open" :disabled="phase === 'merging'" @click="gridOpen = true">
-          <Mask :src="rd('view-grid-outline')" />옵션 촬영표<small>{{ done.filter(Boolean).length }}개 찍음</small>
+          <Mask :src="rd('view-grid-outline')" />영상 촬영표<small>{{ done.filter(Boolean).length }}개 찍음</small>
         </button>
         <div v-if="!GRID" :class="`shoot-stages ${recording ? 'is-recording' : ''} ${PLUS ? 'is-plus is-kit' : ''}`">
           <button

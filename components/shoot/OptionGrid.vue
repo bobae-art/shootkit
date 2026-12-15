@@ -42,15 +42,17 @@ const meta = (it: OptItem) => (durOf(it) > 0 ? mmss(durOf(it)) : it.condition ? 
 </script>
 
 <template>
-  <div class="shoot-ogrid" role="dialog" aria-modal="true" aria-label="옵션 촬영표">
+  <div class="shoot-ogrid" role="dialog" aria-modal="true" aria-label="영상 촬영표">
     <header class="shoot-ogrid__top">
       <button type="button" class="shoot-ogrid__x" aria-label="닫기" @click="emit('close')"><Mask :src="rd('close-outline')" /></button>
-      <h2>옵션 촬영표</h2>
+      <h2>영상 촬영표</h2>
       <span class="shoot-ogrid__x" />
     </header>
+    <!-- 2026-12-15 사용자 요청: 사진과 헷갈리지 않게 「영상」임을 분명히 -->
+    <p class="shoot-ogrid__what">이 표는 <b>영상</b>을 찍는 칸이에요. 사진은 등록 화면의 「사진 추가」에서 찍어요.</p>
     <div class="shoot-ogrid__sum" role="status">
-      <span><b :class="reqDone === reqItems.length ? 'is-ok' : 'is-accent'">{{ reqDone }}/{{ reqItems.length }}</b>필수 칸</span>
-      <span><b>{{ doneKeys.length }}</b>찍은 칸</span>
+      <span><b :class="reqDone === reqItems.length ? 'is-ok' : 'is-accent'">{{ reqDone }}/{{ reqItems.length }}</b>필수 영상</span>
+      <span><b>{{ doneKeys.length }}</b>찍은 영상</span>
       <span><b>{{ mmss(total) }}</b>찍은 길이</span>
       <span><b>{{ mmss(est) }}</b>예상 편집</span>
     </div>
@@ -67,7 +69,7 @@ const meta = (it: OptItem) => (durOf(it) > 0 ? mmss(durOf(it)) : it.condition ? 
         :class="z.id === shown?.id ? 'is-on' : ''"
         @click="zone = z.id"
       >
-        {{ z.label }} <small>{{ zoneCount(z) }}</small>
+        {{ z.label }} 영상 <small>{{ zoneCount(z) }}</small>
       </button>
     </div>
     <div v-if="shown" :key="shown.id" class="shoot-ogrid__body">
@@ -98,7 +100,7 @@ const meta = (it: OptItem) => (durOf(it) > 0 ? mmss(durOf(it)) : it.condition ? 
     </div>
     <div class="shoot-ogrid__foot">
       <button type="button" class="shoot-ogrid__finish" :disabled="!doneKeys.length" @click="emit('finish')">
-        {{ doneKeys.length ? `촬영 끝내기 · ${doneKeys.length}개 영상` : "칸을 눌러 촬영을 시작해요" }}
+        {{ doneKeys.length ? `촬영 끝내기 · ${doneKeys.length}개 영상` : "칸을 눌러 영상 촬영을 시작해요" }}
       </button>
     </div>
   </div>
