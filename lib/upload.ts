@@ -48,7 +48,7 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
 }
 
 /** 파일 이름: shoots/{id}/photo/01-p1.jpg · 촬영팀 영상은 shoots/{id}/video/07-컵홀더.mp4 (번호 = 순서, 이름표는 meta.items) */
-const pathOf = (id: string, it: UpItem, type: string) => `shoots/${id}/${it.kind}/${String(it.n).padStart(2, "0")}-${it.name ?? it.key}.${EXT[type] ?? (it.kind === "photo" ? "jpg" : "mp4")}`;
+const pathOf = (id: string, it: UpItem, type: string) => `shoots/${id}/${it.kind}/${String(it.n).padStart(2, "0")}-${it.name ?? it.key}.${EXT[type.split(";")[0].trim()] ?? (it.kind === "photo" ? "jpg" : "mp4")}`;
 
 /**
  * 파일 하나를 서버에 그대로 올린다: PUT /api/shoots/{id}/files/{kind}/{번호-이름.확장자}.

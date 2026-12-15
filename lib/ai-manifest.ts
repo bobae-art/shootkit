@@ -129,6 +129,8 @@ export function buildManifest(o: {
   photoCount: number;
   /** 이 촬영의 폰 안 번호(이어 올리기 · 중복 확인용) */
   localShootId: string;
+  /** 촬영을 시작한 시각(앱 createdAt 과 같은 뜻). 없으면 지금 */
+  createdAt?: string;
 }) {
   const clips = o.clips.map((c) => ({ ...c, file: o.fileOf?.(c.n)?.split("/").pop() ?? null }));
   const photos = (o.photos ?? []).map((ph) => ({ ...ph, file: o.photoOf?.(ph.n)?.split("/").pop() ?? null }));
@@ -138,7 +140,7 @@ export function buildManifest(o: {
     client: "nuxt-shootkit",
     role: o.role,
     localShootId: o.localShootId,
-    createdAt: new Date().toISOString(),
+    createdAt: o.createdAt ?? new Date().toISOString(),
     catalogVersion: OPT_VERSION,
     // conditions(오픈카만 · 전기차만)는 앱에서만 고른다 → 웹은 []. 매물번호(listingId)는 2026-12-15 앱 · 웹 모두 뺌
     vehicle: o.vehicle ? { carName: o.vehicle.carName.trim(), carNo: o.vehicle.carNo.trim(), conditions: [] as string[] } : null,
