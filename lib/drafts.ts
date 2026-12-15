@@ -11,6 +11,9 @@ const DAY = 24 * 60 * 60 * 1000;
 /** 지워지기까지 남은 날(올림, 0 이하 = 오늘 지워짐) */
 export const daysLeft = (savedAt: number, now = Date.now()) => Math.ceil((savedAt + KEEP_DAYS * DAY - now) / DAY);
 export const AUTO_ID = "auto";
+/** 찍던 영상 칸 보관(2026-12-15 QA): 영상 촬영 화면에서 칸 하나를 찍을 때마다 넣어 두고, 탭이 닫혀도 영상 화면을 다시 열면 이어서 찍는다.
+ *  영상을 등록 화면에 붙이거나(표지 완료) 버리면 지운다. 저장한 글 목록에는 나오지 않는다. */
+export const TAKE_ID = "take";
 /** 2026-11-04 「잘못 눌러도 처음부터 다시 하지 않게」: 「저장 안 함」으로 닫은 작업을 한 건 보관하는 칸(다음에 닫는 작업으로 바뀜) */
 export const CLOSED_ID = "closed";
 const DB_NAME = "bbm-shootkit";
@@ -133,10 +136,21 @@ export async function getDraft(id: string): Promise<DraftRec | undefined> {
 export async function deleteDraft(id: string) {
   await run("readwrite", (s) => s.delete(id));
 }
+export type TakeRec = { id: string; savedAt: number; stages: string[]; durations: number[]; segs: (Blob | null)[] };
+/** 찍던 영상 칸을 보관한다(찍은 칸의 영상 파일 + 길이). 실패해도 촬영은 막지 않는다 */
+export async function putTake(stages: string[], durations: number[], segs: (string | null)[]) {
+  const blobs = await Promise.all(segs.map((u, i) => (durations[i] ? segBlob(u) : null)));
+  await run("readwrite", (s) => s.put({ id: TAKE_ID, savedAt: Date.now(), stages: [...stages], durations: [...durations], segs: blobs } satisfies TakeRec));
+}
+export async function getTake(): Promise<TakeRec | undefined> {
+  const r = (await run("readonly", (s) => s.get(TAKE_ID) as IDBRequest<TakeRec | undefined>)) ?? undefined;
+  return r && r.durations.some(Boolean) ? r : undefined;
+}
+export const clearTake = () => deleteDraft(TAKE_ID).catch(() => undefined);
 /** 저장한 글(자동 보관 제외), 최근 것부터 */
 export async function listDrafts(): Promise<DraftMeta[]> {
   const all = await run("readonly", (s) => s.getAll() as IDBRequest<DraftRec[]>);
-  return all.filter((r) => r.id !== AUTO_ID && r.id !== CLOSED_ID).sort((a, b) => b.savedAt - a.savedAt).map(meta);
+  return all.filter((r) => r.id !== AUTO_ID && r.id !== CLOSED_ID && r.id !== TAKE_ID).sort((a, b) => b.savedAt - a.savedAt).map(meta);
 }
 /** 최근에 닫은 작업(없으면 null) */
 export async function getClosedMeta(): Promise<DraftMeta | null> {
