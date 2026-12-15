@@ -783,7 +783,11 @@ watch([photos, video, region, carNo, carName], () => {
 });
 const upItems = (): UpItem[] => {
   const ready = photos.value.filter((p) => !p.uploading);
-  const list: UpItem[] = ready.map((p, i) => ({ n: i + 1, kind: "photo" as const, key: `p${i + 1}`, src: p.src, label: p.slot === OTHER ? "기타" : itemLabel(p.slot) }));
+  // 촬영팀 사진 파일 이름도 칸 이름(예: 01-좌측_전면_45.jpg, 2026-12-15) — 앱과 같게
+  const list: UpItem[] = ready.map((p, i) => {
+    const label = p.slot === OTHER ? "기타" : itemLabel(p.slot);
+    return { n: i + 1, kind: "photo" as const, key: `p${i + 1}`, src: p.src, label, ...(role.value === "crew" ? { name: safeName(label) } : {}) };
+  });
   // 쇼룸 배경 사진(2026-10-31): 원본과 따로 한 장 더(번호 51~)
   ready.forEach((p, i) => {
     if (p.showroom) list.push({ n: 51 + i, kind: "photo", key: `p${i + 1}s`, src: p.showroom.src, label: `${p.slot === OTHER ? "기타" : itemLabel(p.slot)} · 쇼룸 배경` });
