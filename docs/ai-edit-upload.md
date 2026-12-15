@@ -94,7 +94,7 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 
 > **앱 · 웹 같은 모양(2026-12-15)**: 직원은 앱으로도, 웹으로도 찍어요. 어느 쪽으로 찍든 **서버가 받는 칸 이름과 구조는 똑같아요**(파일 이름 규칙 `nn-칸_이름.mp4/jpg` 도 같음). 다른 것은 아래뿐이에요.
 > - `client`: 앱 = `bbm-shorts-staff-android`, 웹 = `nuxt-shootkit` (어디서 찍었는지)
-> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`·`region`(웹만 적을 수 있음), `conditions`(앱만 고름, 웹은 `[]`)
+> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`·`region`(웹만 적을 수 있음), `conditions`는 2026-12-15부터 앱·웹 모두 늘 `[]`(오픈카·전기차 고르기를 없애고 모든 칸을 보여 줌)
 > - 매물번호 · 직원 이름은 2026-12-15부터 앱 · 웹 모두 보내지 않아요.
 > - 시각(`createdAt`·`recordedAt`·`takenAt`)은 모두 UTC(끝이 `Z`)
 > - ① 처음 요청(`POST /api/shoots`)의 manifest 는 `file` 이 `null`, ③ 등록 확인(`submit`)의 manifest 에 실제 파일 이름이 들어가요.
