@@ -58,13 +58,17 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
   "purpose": "ai_edit",
   "client": "bbm-shorts-staff-android",
   "role": "crew",
+  "localShootId": "94d76c0045306a90",
+  "createdAt": "2026-12-15T06:40:35.224Z",
   "catalogVersion": "2026-12-14",
-  "vehicle": { "carName": "그랜저 IG 3.0 익스클루시브", "carNo": "12가3456", "listingId": "", "conditions": [] },
+  "vehicle": { "carName": "그랜저 IG 3.0 익스클루시브", "carNo": "12가3456", "listingId": null, "conditions": [] },
+  "region": null,
   "edit": { "mode": "ai", "memo": "파노라마 선루프를 강조해 주세요" },
   "clips": [
     {
       "n": 7,
       "file": "07-테일램프_점등.mp4",
+      "stage": "opt-taillamp_on",
       "optionId": "taillamp_on",
       "label": "테일램프 점등",
       "desc": "켜진 테일램프 근접",
@@ -75,15 +79,24 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
       "ruleId": "led",
       "order": 25,
       "durationSec": 3.6,
-      "aiHint": "이 영상은 「테일램프 점등」 장면이에요 (외관 › 후면·트렁크). 촬영 안내: 켜진 테일램프 근접 · 편집 규칙: led"
+      "note": null,
+      "take": 1,
+      "recordedAt": "2026-12-15T06:40:58.169Z",
+      "aiHint": "이 영상은 「테일램프 점등」 장면입니다 (외관 › 후면·트렁크). 촬영 안내: 켜진 테일램프 근접 · 편집 규칙: led"
     }
   ],
   "photos": [
-    { "n": 1, "file": "01-좌측_전면_45.jpg", "label": "좌측 전면 45°", "aiHint": "이 사진은 「좌측 전면 45°」 사진이에요." }
+    { "n": 1, "file": "01-좌측_전면_45.jpg", "slot": "front-left-45", "label": "좌측 전면 45°", "takenAt": "2026-12-15T06:40:41.393Z", "aiHint": "이 사진은 「좌측 전면 45°」 사진입니다." }
   ],
-  "summary": { "clipCount": 14, "totalSec": 58.9, "requiredDone": 12, "requiredTotal": 12 }
+  "summary": { "photoCount": 15, "clipCount": 14, "totalSec": 58.9, "requiredDone": 12, "requiredTotal": 12 }
 }
 ```
+
+> **앱 · 웹 같은 모양(2026-12-15)**: 직원은 앱으로도, 웹으로도 찍어요. 어느 쪽으로 찍든 **서버가 받는 칸 이름과 구조는 똑같아요**(파일 이름 규칙 `nn-칸_이름.mp4/jpg` 도 같음). 다른 것은 아래뿐이에요.
+> - `client`: 앱 = `bbm-shorts-staff-android`, 웹 = `nuxt-shootkit` (어디서 찍었는지)
+> - 한쪽만 아는 값은 다른 쪽이 `null` 로 보내요: `take`·`recordedAt`·`takenAt`(앱만 앎), `note`·`region`(웹만 적을 수 있음), `listingId`(앱만 적을 수 있음, 비면 null)
+> - 시각(`createdAt`·`recordedAt`·`takenAt`)은 모두 UTC(끝이 `Z`)
+> - ① 처음 요청(`POST /api/shoots`)의 manifest 는 `file` 이 `null`, ③ 등록 확인(`submit`)의 manifest 에 실제 파일 이름이 들어가요.
 
 | 칸 | 뜻 · AI 가 쓰는 법 |
 |---|---|
@@ -91,10 +104,13 @@ AI 가 영상을 열어 장면을 알아내는 시간을 줄이고 바로 편집
 | `optionId` · `ruleId` | 옵션 목록(`assets/catalog.json` = 웹 `data/video-options.json`)의 칸 ID · 「11_옵션별_편집규칙」 규칙 ID. 컷 길이·효과를 규칙표에서 바로 찾아요. |
 | `zone` · `group` · `order` | 차 한 바퀴 동선 순서. 편집 순서의 기본값. |
 | `priority` · `required` | 0 = 필수(기본 컷), 1~3 = 넣는 순서. 숏폼에 다 못 넣으면 숫자가 작은 것부터 넣어요. |
-| `photos[]` (2026-12-15) | 함께 올린 **사진 목록**: 번호 `n`, 서버에 올라간 파일 이름 `file`, 어느 부위 사진인지 `label`·`aiHint`. 칸을 정하지 않은 사진은 `label: "기타"`. 사진이 없으면 `[]`. 영상이 없으면 `clips` 가 `[]` 이고 사진만으로 숏폼을 만들어 주세요. `summary.photoCount` 에 장수가 있어요. 앱은 사진 칸 ID `slot`(예: `front-left-45`)과 찍은 시각 `takenAt` 도 함께 보내요. |
+| `photos[]` (2026-12-15) | 함께 올린 **사진 목록**: 번호 `n`, 서버에 올라간 파일 이름 `file`, 사진 칸 ID `slot`(예: `front-left-45`, 앱·웹 같은 ID), 어느 부위 사진인지 `label`·`aiHint`. 칸을 정하지 않은 사진은 `label: "기타"`. 사진이 없으면 `[]`. 영상이 없으면 `clips` 가 `[]` 이고 사진만으로 숏폼을 만들어 주세요. `summary.photoCount` 에 장수가 있어요. 찍은 시각 `takenAt` 은 앱만 알아요(웹은 null). |
 | `useInVideo` | false 면 숏폼에 넣지 않는 참고 영상(서류 등). |
-| `note` (웹만) | 촬영자가 그 칸에 적은 메모(예: 「운전석 앞범퍼 작은 흠집」). |
-| `vehicle.carNo` · `vehicle.carName` | **차량번호는 필수**(웹·앱 모두 촬영 시작 전에 맨 먼저 적어야 촬영으로 넘어가요, 띄어쓰기 뺀 형태 예: `12가3456`). **차량명은 선택**이라 빈 글자(`""`)로 올 수 있어요(웹은 `listingId`·`conditions` 없이 두 칸만). 차량명이 비었으면 자동화 프롬프트는 영상 정보만으로 소개해 주세요. 차량번호는 매물 확인에 써요(숏폼 화면에 번호를 넣을지는 서버 쪽에서 정해 주세요). |
+| `note` | 촬영자가 그 칸에 적은 메모(예: 「운전석 앞범퍼 작은 흠집」). 웹에서만 적을 수 있어요(앱은 null). |
+| `stage` | 칸의 내부 이름(`opt-` + optionId). 딜러 영상은 촬영 단계 이름. |
+| `take` · `recordedAt` | 같은 칸을 몇 번째로 찍었는지 · 찍은 시각. 앱만 알아요(웹은 null). |
+| `localShootId` | 폰 안의 촬영 번호. 같은 촬영을 다시 올리면 같은 값이에요. |
+| `vehicle.carNo` · `vehicle.carName` | **차량번호는 필수**(웹·앱 모두 촬영 시작 전에 맨 먼저 적어야 촬영으로 넘어가요, 띄어쓰기 뺀 형태 예: `12가3456`). **차량명은 선택**이라 빈 글자(`""`)로 올 수 있어요(웹은 `listingId: null`·`conditions: []`). 차량명이 비었으면 자동화 프롬프트는 영상 정보만으로 소개해 주세요. 차량번호는 매물 확인에 써요(숏폼 화면에 번호를 넣을지는 서버 쪽에서 정해 주세요). |
 
 웹(딜러 촬영 단계)처럼 옵션 칸이 아닌 영상은 `optionId`·`zone`·`ruleId` 가 `null` 이고 `label`·`desc` 만 있어요. 앨범에서 불러온 영상은 `label: "불러온 영상"` 이라 AI 가 직접 봐야 해요.
 
