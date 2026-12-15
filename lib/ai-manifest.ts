@@ -140,8 +140,8 @@ export function buildManifest(o: {
     localShootId: o.localShootId,
     createdAt: new Date().toISOString(),
     catalogVersion: OPT_VERSION,
-    // listingId(매물번호) · conditions(오픈카만 · 전기차만)는 앱에서만 고른다 → 웹은 null · []
-    vehicle: o.vehicle ? { carName: o.vehicle.carName.trim(), carNo: o.vehicle.carNo.trim(), listingId: null, conditions: [] as string[] } : null,
+    // conditions(오픈카만 · 전기차만)는 앱에서만 고른다 → 웹은 []. 매물번호(listingId)는 2026-12-15 앱 · 웹 모두 뺌
+    vehicle: o.vehicle ? { carName: o.vehicle.carName.trim(), carNo: o.vehicle.carNo.trim(), conditions: [] as string[] } : null,
     region: o.region,
     edit: o.edit,
     clips,
