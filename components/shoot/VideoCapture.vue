@@ -34,6 +34,7 @@ import { stageGuide, type VideoStage } from "../../lib/stages";
 import { savePrefs, type StagePrefs } from "../../lib/stage-prefs";
 import type { Highlight } from "../../lib/shorts";
 import { rd } from "../../lib/site";
+import { clearTake, getTake, putTake } from "../../lib/drafts";
 
 const props = defineProps<{ initial?: Take }>();
 const emit = defineEmits<{ close: []; finished: [take: Take]; notify: [t: string] }>();
@@ -204,6 +205,32 @@ const redoStage = () => {
 const micOn = computed(() => Boolean(camStream.value?.getAudioTracks().some((t) => t.readyState === "live" && t.enabled)));
 
 onMounted(() => {
+  // 2026-12-15 QA: 처음 여는 영상 화면이면 지난번에 찍다 만 칸을 불러온다(같은 칸 이름끼리 맞춘다)
+  if (PLUS && !initial)
+    void getTake()
+      .then((rec) => {
+        if (!rec || durations.value.some(Boolean)) return;
+        const by = new Map(rec.stages.map((k, i) => [k, i]));
+        const nd = stages.value.map((k) => {
+          const i = by.get(k);
+          return i !== undefined && rec.segs[i] ? rec.durations[i] : 0;
+        });
+        const n = nd.filter(Boolean).length;
+        if (!n) return;
+        segs = stages.value.map((k, j) => {
+          const i = by.get(k);
+          return nd[j] && i !== undefined ? URL.createObjectURL(rec.segs[i]!) : null;
+        });
+        durations.value = nd;
+        changed.value = true;
+        phase.value = "paused";
+        if (!GRID) {
+          const left = nd.findIndex((d) => d === 0);
+          stage.value = left < 0 ? 0 : left;
+        }
+        notify(`찍던 영상 ${n}개를 불러왔어요`);
+      })
+      .catch(() => undefined);
   getLock();
   document.addEventListener("visibilitychange", onVisLock);
   document.addEventListener("visibilitychange", onHide);
@@ -248,6 +275,8 @@ function finishStage(secs: number) {
       r.stop();
     });
   }
+  // 2026-12-15 QA: 칸 하나를 찍을 때마다 폰 브라우저에 보관한다(전화 · 탭 닫힘에도 찍은 칸이 남게)
+  if (PLUS) void saving.then(() => putTake(stages.value, durations.value, segs)).catch(() => undefined);
   if (GRID) {
     // 촬영팀 바둑판: 다음 칸으로 넘어가지 않고 바둑판으로 돌아가 다음에 찍을 칸을 고른다
     phase.value = "paused";
@@ -745,7 +774,7 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
       @finish="finish"
     />
     <CoursePicker v-if="pickOpen" :current="stages" :recorded="stages.filter((_, i) => done[i])" @close="pickOpen = false" @apply="onApplyCourse" />
-    <Confirm v-if="askLeave" :text="initial ? '새로 찍은 내용을 버리고 나갈까요?' : '촬영한 영상을 지우고 나갈까요?'" @cancel="askLeave = false" @ok="emit('close')" />
+    <Confirm v-if="askLeave" :text="initial ? '새로 찍은 내용을 버리고 나갈까요?' : '촬영한 영상을 지우고 나갈까요?'" @cancel="askLeave = false" @ok="(!initial && void clearTake(), emit('close'))" />
     <Confirm
       v-if="askImport"
       :text="`찍어 둔 ${durations.filter(Boolean).length}개 단계 대신 불러온 영상을 쓸까요? 찍은 영상은 지워져요.`"
@@ -756,7 +785,7 @@ const isWait = computed(() => PLUS && phase.value === "recording" && elapsed.val
     />
     <Confirm
       v-if="askFinish"
-      :text="GRID ? `아직 안 찍은 필수 칸이 ${leftLabels.length}개 있어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?` : `아직 ${leftLabels.length}개 단계가 남았어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?`"
+      :text="GRID ? `아직 안 찍은 필수 영상이 ${leftLabels.length}개 있어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?` : `아직 ${leftLabels.length}개 단계가 남았어요(${leftLabels.join(' · ')}). 지금까지 찍은 영상으로 끝낼까요?`"
       cancel-text="계속 촬영"
       ok-text="여기까지 끝내기"
       @cancel="askFinish = false"

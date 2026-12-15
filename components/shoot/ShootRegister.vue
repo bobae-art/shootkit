@@ -29,7 +29,7 @@ import { bakeSticker, normalizeFile } from "../../lib/image-ops";
 import { QC_TAG, QC_TEXT, checkPhoto, firstIssue } from "../../lib/quality";
 import { primeSound } from "../../lib/sound";
 import { dialogStack } from "../../lib/dialog-stack";
-import { AUTO_ID, CLOSED_ID, KEEP_DAYS, getClosedMeta, purgeOld, addDraft, deleteDraft, draftWhen, fromRecord, getDraft, isEmptyDraft, isQuota, listDrafts, putDraft, toRecord, EMPTY_DOCS, type DocFile, type Docs, type Draft, type DraftMeta, type DraftRec } from "../../lib/drafts";
+import { AUTO_ID, CLOSED_ID, clearTake, getTake, KEEP_DAYS, getClosedMeta, purgeOld, addDraft, deleteDraft, draftWhen, fromRecord, getDraft, isEmptyDraft, isQuota, listDrafts, putDraft, toRecord, EMPTY_DOCS, type DocFile, type Docs, type Draft, type DraftMeta, type DraftRec } from "../../lib/drafts";
 import { icon, query, rd } from "../../lib/site";
 import type { VideoStage } from "../../lib/stages";
 import { BASE_STAGES, ENFORCE, ENF_TEXT, MAX_PHOTOS, OTHER, PLATE_KINDS, PLUS, def, mmss, noteCount, PREFS, platePlace, plateLocked, releaseVideo, reqLabel, roleNow, setPrefs, sortBySlot, stageGroup, uid, type Notes, type Photo, type Take, type Video } from "../../lib/core";
@@ -269,6 +269,11 @@ onMounted(() => {
           applyDraft(fromRecord(rec));
           later(() => notify("중단됐던 작업을 불러왔어요"), 0);
         }
+      })
+      // 2026-12-15 QA: 영상 촬영 도중 닫혔으면 찍던 칸이 남아 있다고 알려 준다
+      .then(() => getTake())
+      .then((t) => {
+        if (t) later(() => notify(`찍던 영상 ${t.durations.filter(Boolean).length}개가 남아 있어요 · 「영상 추가」를 누르면 이어서 찍어요`), 2200);
       })
       .catch(() => undefined)
       .finally(() => (autoOff = false));
@@ -851,6 +856,7 @@ const upShorts = () => {
   startAutoShorts();
 };
 const upFresh = () => {
+  void clearTake();
   upPhase.value = null;
   upState = { id: null, done: {}, failed: [] };
   editReq.value = null;
@@ -906,6 +912,7 @@ const coverDone = (cover: string) => {
     video.value = video.value ? { ...video.value, cover } : video.value;
     return;
   }
+  void clearTake(); // 등록 화면에 붙었으니 찍던 영상 보관은 지운다(2026-12-15)
   video.value = { segs: t.segs, durations: t.durations, cover, uploading: true, imported: t.imported, stages: t.stages, marks: t.marks, hl: t.hl, notes: t.notes };
   later(() => {
     const v = video.value;
@@ -926,6 +933,7 @@ const confirmOk = () => {
 const discardOk = () => {
   const go = askDiscard.value;
   askDiscard.value = null;
+  void clearTake();
   go?.();
 };
 const leaveNoSave = async () => {
@@ -1138,7 +1146,7 @@ const leaveSave = async () => {
           <button type="button" class="shoot-savedraft" @click="saveDraft"><Mask :src="PLUS ? icon('chotot', 'chotot-common-bookmark.svg') : rd('image-post-outline')" />임시저장</button>
           <button type="button" :class="`shoot-publish ${canPublish ? '' : 'is-disabled'}`" :aria-disabled="!canPublish" @click="publish">
             <template v-if="canPublish">{{ FROM_REG ? "등록 화면으로 보내기" : isCrew ? "AI로 보내기" : "등록하기" }}</template>
-            <span v-else-if="!carOk" class="shoot-publish__need">차량번호를 먼저 적어 주세요</span>
+            <span v-else-if="!carOk" class="shoot-publish__need">{{ carNo.trim() ? "차량번호 형식을 확인해 주세요" : "차량번호를 먼저 적어 주세요" }}</span>
             <span v-else-if="isCrew && !mediaOk" class="shoot-publish__need">{{ photos.length ? "사진을 올리고 있어요" : "사진이나 영상을 찍어 주세요" }}</span>
             <span v-else-if="!photosOk" class="shoot-publish__need">{{ ENFORCE ? `필수 사진 ${needPhotos}장 더 찍어 주세요` : waitUpload ? "사진을 올리고 있어요" : `사진을 ${needCount}장 이상 올려 주세요` }}</span>
             <span v-else class="shoot-publish__need">차량번호를 적어 주세요</span>
