@@ -41,7 +41,7 @@
         {
           "id": "front_wide",
           "label": "전면 와이드",
-          "guide": "차 앞 운전석 쪽 모서리에 서서 시작해요.",
+          "guide": "차 앞 운전석 쪽 모서리에 서서 시작합니다.",
           "items": [
             {
               "id": "front34_wide",
@@ -90,7 +90,7 @@
         {
           "id": "front_detail",
           "label": "앞코·라이트",
-          "guide": "차 정면으로 이동해요. 시동과 라이트를 켜 두세요.",
+          "guide": "차 정면으로 이동합니다. 시동과 라이트를 켜 두십시오.",
           "items": [
             {
               "id": "headlamp_on",
@@ -195,7 +195,7 @@
         {
           "id": "hood",
           "label": "본넷·엔진룸",
-          "guide": "본넷을 열고 찍은 뒤 꼭 닫아요.",
+          "guide": "본넷을 열고 찍은 뒤 꼭 닫습니다.",
           "items": [
             {
               "id": "engine_bay",
@@ -244,7 +244,7 @@
         {
           "id": "wheel",
           "label": "바퀴",
-          "guide": "앞바퀴 옆으로 이동해요.",
+          "guide": "앞바퀴 옆으로 이동합니다.",
           "items": [
             {
               "id": "wheel_tire",
@@ -307,7 +307,7 @@
         {
           "id": "side",
           "label": "측면",
-          "guide": "운전석 쪽 옆면을 따라 뒤로 걸어가요.",
+          "guide": "운전석 쪽 옆면을 따라 뒤로 걸어갑니다.",
           "items": [
             {
               "id": "side_profile",
@@ -412,7 +412,7 @@
         {
           "id": "rear",
           "label": "후면·트렁크",
-          "guide": "차 뒤로 이동해요. 트렁크는 찍은 뒤 닫아요.",
+          "guide": "차 뒤로 이동합니다. 트렁크는 찍은 뒤 닫습니다.",
           "items": [
             {
               "id": "taillamp_on",
@@ -579,7 +579,7 @@
         {
           "id": "driver_door",
           "label": "운전석 문",
-          "guide": "운전석 문을 열어요.",
+          "guide": "운전석 문을 엽니다.",
           "items": [
             {
               "id": "door_open_interior",
@@ -670,7 +670,7 @@
         {
           "id": "cockpit",
           "label": "운전석·계기",
-          "guide": "운전석에 앉아서 찍어요.",
+          "guide": "운전석에 앉아서 찍습니다.",
           "items": [
             {
               "id": "steering_dash",
@@ -831,7 +831,7 @@
         {
           "id": "center",
           "label": "센터 화면·콘솔",
-          "guide": "운전석에서 오른쪽 가운데를 찍어요.",
+          "guide": "운전석에서 오른쪽 가운데를 찍습니다.",
           "items": [
             {
               "id": "center_display",
@@ -1062,7 +1062,7 @@
         {
           "id": "front_seats",
           "label": "앞좌석",
-          "guide": "운전석 문 밖에서 좌석을 찍어요.",
+          "guide": "운전석 문 밖에서 좌석을 찍습니다.",
           "items": [
             {
               "id": "seat_wide",
@@ -1195,7 +1195,7 @@
         {
           "id": "rear_seats",
           "label": "2열·천장",
-          "guide": "뒷문을 열고 2열을 찍어요.",
+          "guide": "뒷문을 열고 2열을 찍습니다.",
           "items": [
             {
               "id": "rear_space",
@@ -1362,7 +1362,7 @@
         {
           "id": "documents",
           "label": "문서",
-          "guide": "편집 자료용이에요. 영상에는 직접 안 나올 수 있어요.",
+          "guide": "편집 자료용입니다. 영상에는 직접 안 나올 수 있습니다.",
           "items": [
             {
               "id": "option_sheet",
