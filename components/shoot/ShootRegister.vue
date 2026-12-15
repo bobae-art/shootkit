@@ -786,12 +786,15 @@ let upState: UpState = { id: null, done: {}, failed: [] };
 watch([photos, video, region, carNo, carName], () => {
   if (upPhase.value !== "up") upState = { id: null, done: {}, failed: [] };
 });
+/** 이 촬영의 폰 안 번호(앱 manifest.localShootId 와 같은 항목, 2026-12-15). 「새 차 찍기」 때 새로 만든다 */
+const newLocalId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+let localShootId = newLocalId();
 const upItems = (): UpItem[] => {
   const ready = photos.value.filter((p) => !p.uploading);
   // 촬영팀 사진 파일 이름도 칸 이름(예: 01-좌측_전면_45.jpg, 2026-12-15) — 앱과 같게
   const list: UpItem[] = ready.map((p, i) => {
     const label = p.slot === OTHER ? "기타" : itemLabel(p.slot);
-    return { n: i + 1, kind: "photo" as const, key: `p${i + 1}`, src: p.src, label, ...(role.value === "crew" ? { name: safeName(label) } : {}) };
+    return { n: i + 1, kind: "photo" as const, key: `p${i + 1}`, src: p.src, label, slot: p.slot, ...(role.value === "crew" ? { name: safeName(label) } : {}) };
   });
   // 쇼룸 배경 사진(2026-10-31): 원본과 따로 한 장 더(번호 51~)
   ready.forEach((p, i) => {
@@ -835,9 +838,10 @@ const startUpload = async () => {
                 region: region.value ? { sido: region.value.sido, gugun: region.value.gu || null } : null,
                 clips: videoClips.value,
                 fileOf,
-                photos: items.filter((i) => i.kind === "photo").map((i) => photoInfo(i.n, i.label)),
+                photos: items.filter((i) => i.kind === "photo").map((i) => photoInfo(i.n, i.label, i.slot ?? OTHER)),
                 photoOf,
                 photoCount: items.filter((i) => i.kind === "photo").length,
+                localShootId,
               }),
           }
         : undefined,
@@ -856,6 +860,7 @@ const upShorts = () => {
   startAutoShorts();
 };
 const upFresh = () => {
+  localShootId = newLocalId();
   void clearTake();
   upPhase.value = null;
   upState = { id: null, done: {}, failed: [] };
