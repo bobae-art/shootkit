@@ -95,6 +95,14 @@ export function clipInfo(n: number, stage: VideoStage | undefined, durationSec: 
   };
 }
 
+/** 사진 한 장의 설명(2026-12-15): 촬영팀은 사진만 찍어도 AI로 보낼 수 있다 */
+export type ManifestPhoto = { n: number; file: string | null; label: string; aiHint: string };
+export const photoInfo = (n: number, label: string): Omit<ManifestPhoto, "file"> => ({
+  n,
+  label,
+  aiHint: label === "기타" ? "어느 부위인지 정하지 않은 사진이에요. 사진을 보고 판단해 주세요." : `이 사진은 「${label}」 사진이에요.`,
+});
+
 export function buildManifest(o: {
   role: "dealer" | "crew";
   edit: EditRequest;
@@ -102,9 +110,12 @@ export function buildManifest(o: {
   region: { sido: string; gugun: string | null } | null;
   clips: Omit<ManifestClip, "file">[];
   fileOf?: (n: number) => string | null;
+  photos?: Omit<ManifestPhoto, "file">[];
+  photoOf?: (n: number) => string | null;
   photoCount: number;
 }) {
   const clips = o.clips.map((c) => ({ ...c, file: o.fileOf?.(c.n)?.split("/").pop() ?? null }));
+  const photos = (o.photos ?? []).map((ph) => ({ ...ph, file: o.photoOf?.(ph.n)?.split("/").pop() ?? null }));
   return {
     manifestVersion: "1.0",
     purpose: o.edit.mode === "ai" ? "ai_edit" : "phone_edit",
@@ -116,6 +127,7 @@ export function buildManifest(o: {
     region: o.region,
     edit: o.edit,
     clips,
+    photos,
     summary: { clipCount: clips.length, totalSec: Math.round(clips.reduce((t, c) => t + c.durationSec, 0) * 10) / 10, photoCount: o.photoCount },
   };
 }

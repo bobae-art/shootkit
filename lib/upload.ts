@@ -21,7 +21,7 @@ export type UpState = { id: string | null; done: Record<string, string>; failed:
 export type UpProgress = { done: number; total: number; pct: number; label: string };
 export type UpResult = { id: string; photos: number; videos: number; submittedAt: string; edit: EditRequest | null };
 /** 2026-12-14 AI 자동 편집: 편집 방식과 영상 설명 JSON(manifest)을 같이 보낸다. fileOf(n) = 올린 영상 n번의 서버 경로 */
-export type UpEdit = { edit: EditRequest; manifest: (fileOf: (n: number) => string | null) => unknown };
+export type UpEdit = { edit: EditRequest; manifest: (fileOf: (n: number) => string | null, photoOf: (n: number) => string | null) => unknown };
 
 export class UploadError extends Error {
   constructor(message: string, public code = "fail") {
@@ -93,17 +93,19 @@ export async function uploadShoot(
   onProgress: (p: UpProgress) => void,
   ai?: UpEdit,
 ): Promise<UpResult> {
-  const videoPath = (n: number) => {
-    const it = items.find((i) => i.kind === "video" && i.n === n);
+  const pathFor = (kind: UpItem["kind"]) => (n: number) => {
+    const it = items.find((i) => i.kind === kind && i.n === n);
     return it ? state.done[it.key + it.kind] ?? null : null;
   };
+  const videoPath = pathFor("video");
+  const photoPath = pathFor("photo");
   if (!state.id) {
     const c = await api<{ id: string }>("/api/shoots", {
       ...meta,
       planned: { photo: items.filter((i) => i.kind === "photo").length, video: items.filter((i) => i.kind === "video").length },
       client: "nuxt-shootkit",
       items: items.map(({ n, kind, label }) => ({ n, kind, label })),
-      ...(ai ? { edit: ai.edit, manifest: ai.manifest(() => null) } : {}),
+      ...(ai ? { edit: ai.edit, manifest: ai.manifest(() => null, () => null) } : {}),
     });
     state.id = c.id;
   }
@@ -153,7 +155,7 @@ export async function uploadShoot(
   if (state.failed.length) throw new UploadError(`${state.failed.length}개를 올리지 못했어요.`, "partial");
   onProgress({ done: total, total, pct: 99, label: "등록 확인" });
   const files = items.map((i) => state.done[i.key + i.kind]);
-  const s = await api<{ id: string; photos: unknown[]; videos: unknown[]; submittedAt: string }>(`/api/shoots/${id}/submit`, { files, ...(ai ? { edit: ai.edit, manifest: ai.manifest(videoPath) } : {}) });
+  const s = await api<{ id: string; photos: unknown[]; videos: unknown[]; submittedAt: string }>(`/api/shoots/${id}/submit`, { files, ...(ai ? { edit: ai.edit, manifest: ai.manifest(videoPath, photoPath) } : {}) });
   onProgress({ done: total, total, pct: 100, label: "완료" });
   return { id: s.id, photos: s.photos.length, videos: s.videos.length, submittedAt: s.submittedAt, edit: ai?.edit ?? null };
 }
